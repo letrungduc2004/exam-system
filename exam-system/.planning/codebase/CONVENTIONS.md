@@ -12,8 +12,8 @@ last_mapped_at: 2026-09-18
 
 - **Packages:** Lowercase single-word or snake_case for feature packages (`com.example.exam_system.features.exam_attempt`).
 - **Classes:** PascalCase nouns matching responsibility (`NewsController`, `SecurityConfiguration`, `CustomJwtDecoder`).
-- **Interfaces:** PascalCase (`NewsRepository`, `ExamService`).
-- **DTOs:** Suffix with `Request` or `Response` (`NewsDetailResponse`, `CreateCourseRequest`).
+- **Interfaces:** PascalCase (`NewsRepository`, `GrammarRepository`).
+- **DTOs:** Suffix with `Request` or `Response` (`NewsDetailResponse`, `GrammarResponse`).
 
 ### 2. Annotation & Boilerplate Management (Lombok)
 
@@ -28,25 +28,31 @@ last_mapped_at: 2026-09-18
   - `@Mapper(componentModel = "spring")`
   - Avoid manual field copying getters/setters in service classes when mapper methods can handle transformations.
 
-## API & Response Conventions
+## Layer-Specific Architectural Rules
 
-### 1. Standard API Response Structure
+### 1. Service Layer Rules
 
-All REST controllers wrap response bodies in a generic `ApiResponse<T>` wrapper:
+- **Concrete Class Only:** Create only one single `@Service` concrete class per feature module. Do NOT create service interfaces or `Impl` classes.
+- **Traditional For Loops:** Do NOT use Stream API (`.stream()`, `.map()`, `.collect()`) in service methods. Always write traditional `for` loops for list iterations and transformations.
 
-```json
-{
-  "code": 1000,
-  "message": "Success",
-  "result": { ... }
-}
-```
+### 2. Controller Conventions
 
-### 2. RESTful Controller Guidelines
+- **Explicit APIResponse Variable Return:** REST Controllers must declare, build, and return `APIResponse<T>` explicitly using variable builder syntax (no inline short returns):
+  ```java
+  APIResponse<T> response = APIResponse.<T>builder()
+          .code(1000)
+          .message("...")
+          .data(...)
+          .build();
+  return response;
+  ```
+- **Validation & Verbs:** Annotate REST Controllers with `@RestController` and `@RequestMapping("/<feature>")`. Validate request payloads using `@Valid` on `@RequestBody` parameters.
 
-- Annotate REST Controllers with `@RestController` and `@RequestMapping("/api/v1/<feature>")`.
-- Validate incoming request payloads using `@Valid` on `@RequestBody` parameters.
-- Use explicit HTTP verb annotations (`@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping`).
+### 3. Repository Layer Rules
+
+- **DTO Projection vs JPA Query Methods:**
+  - **DTO Projection:** Use DTO Projection for queries returning complex fields (>= 7 returning fields).
+  - **JPA Query Methods:** Use JPA Query Methods for simple queries (< 7 returning fields).
 
 ## Error Handling & Exception Management
 

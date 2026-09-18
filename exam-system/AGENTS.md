@@ -4,14 +4,16 @@
 
 **Exam System - Learning Feature**
 
-REST API endpoints for the Learning feature of the Exam System backend. Exposes endpoints to retrieve Japanese language learning data (Grammar, Kanji, and Vocabulary) for client consumption.
+REST API endpoints for the Learning feature of the Exam System backend. Exposes endpoints to retrieve Japanese language learning data (Grammar, Kanji, and Vocabulary) filtered by level (default `N5`) for client consumption.
 
 **Core Value:** Provide clean, fast, and structured REST APIs to fetch Grammar, Kanji, and Vocabulary data formatted according to `com.example.exam_system.features.learning.dto.response` DTO specifications.
 
 ### Constraints
 
 - **Architecture**: Must strictly follow existing package conventions (`features/learning/controller`, `service`, `repository`, `mapper`, `dto/response`).
-- **Response Format**: All controller endpoints must return generic `ApiResponse<T>` wrapper.
+- **Response Format**: All controller endpoints must return generic `APIResponse<T>` wrapper initialized via explicit `builder().code(1000).message(...).data(...).build()` variable return.
+- **Service Design**: Single concrete `@Service` class `LearningService` without interface/impl split, using traditional `for` loops instead of Stream API.
+- **Level Parameter**: Endpoints default level filter parameter to `N5` (`@RequestParam(defaultValue = "N5") String level`).
 
 <!-- GSD:project-end -->
 
@@ -70,8 +72,8 @@ REST API endpoints for the Learning feature of the Exam System backend. Exposes 
 
 - **Packages:** Lowercase single-word or snake_case for feature packages (`com.example.exam_system.features.exam_attempt`).
 - **Classes:** PascalCase nouns matching responsibility (`NewsController`, `SecurityConfiguration`, `CustomJwtDecoder`).
-- **Interfaces:** PascalCase (`NewsRepository`, `ExamService`).
-- **DTOs:** Suffix with `Request` or `Response` (`NewsDetailResponse`, `CreateCourseRequest`).
+- **Interfaces:** PascalCase (`NewsRepository`, `GrammarRepository`).
+- **DTOs:** Suffix with `Request` or `Response` (`NewsDetailResponse`, `GrammarResponse`).
 
 ### 2. Annotation & Boilerplate Management (Lombok)
 
@@ -81,15 +83,21 @@ REST API endpoints for the Learning feature of the Exam System backend. Exposes 
 
 - Use MapStruct for DTO <-> Entity transformations:
 
-## API & Response Conventions
+## Layer-Specific Architectural Rules
 
-### 1. Standard API Response Structure
+### 1. Service Layer Rules
 
-### 2. RESTful Controller Guidelines
+- **Concrete Class Only:** Create only one single `@Service` concrete class per feature module. Do NOT create service interfaces or `Impl` classes.
+- **Traditional For Loops:** Do NOT use Stream API (`.stream()`, `.map()`, `.collect()`) in service methods. Always write traditional `for` loops for list iterations and transformations.
 
-- Annotate REST Controllers with `@RestController` and `@RequestMapping("/api/v1/<feature>")`.
-- Validate incoming request payloads using `@Valid` on `@RequestBody` parameters.
-- Use explicit HTTP verb annotations (`@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping`).
+### 2. Controller Conventions
+
+- **Explicit APIResponse Variable Return:** REST Controllers must declare, build, and return `APIResponse<T>` explicitly using variable builder syntax (no inline short returns):
+- **Validation & Verbs:** Annotate REST Controllers with `@RestController` and `@RequestMapping("/<feature>")`. Validate request payloads using `@Valid` on `@RequestBody` parameters.
+
+### 3. Repository Layer Rules
+
+- **DTO Projection vs JPA Query Methods:**
 
 ## Error Handling & Exception Management
 
