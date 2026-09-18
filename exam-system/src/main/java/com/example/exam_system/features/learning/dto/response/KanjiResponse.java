@@ -2,6 +2,8 @@ package com.example.exam_system.features.learning.dto.response;
 
 import lombok.*;
 
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -15,5 +17,5 @@ public class KanjiResponse {
     private String sinoVietnamese; // Hán Việt: THÂN
     private String onyomi;      // シン
     private String kunyomi;     // おや
-    private CompoundWordResponse wordResponse;
+    private List<CompoundWordResponse> wordResponse;
 }
