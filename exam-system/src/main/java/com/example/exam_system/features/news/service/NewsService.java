@@ -29,6 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -46,13 +47,14 @@ public class NewsService {
         return new PageImpl<>(news.getContent(), news.getPageable(), news.getTotalElements());
     }
 
-    public NewsDetailResponse getNewsDetail(Long newsId) {
-        NewsDetailResponse response = newsRepository.getNewsById(newsId)
+    public NewsDetailResponse getNewsDetail(UUID publicNewsId) {
+        NewsDetailResponse response = newsRepository.getNewsById(publicNewsId)
                 .orElseThrow(() -> new AppException(ErrorCode.NEWS_NOT_FOUND));
+        Long newsId = response.getId();
 
         // Instructor + Detail + Related News + Comment
         InstructorFieldResponse instructor = userService.findInstructorFieldById(response.getInstructorId());
-        List<NewsDetailFieldResponse> detail = newsDetailRepository.getNewsDetailById(response.getId());
+        List<NewsDetailFieldResponse> detail = newsDetailRepository.getNewsDetailById(newsId);
         List<NewsRelatedDetailResponse> related = newsRepository.getRelatedNews(
                 newsId, response.getCategory(), PageRequest.of(0, 4)
         );
@@ -71,7 +73,7 @@ public class NewsService {
         //String imgUpload = cloudinaryFunction.uploadImage(img);
         News news = newsMapping.toNews(request);
 
-        Instructor instructor = userService.existingInstructor(request.getInstructorId());
+        Instructor instructor = userService.existingInstructor(request.getPublicInstructorId());
 
         //news.setImage(imgUpload);
         news.setInstructor(instructor);
@@ -88,7 +90,7 @@ public class NewsService {
 
     @Transactional(rollbackFor = Exception.class)
     public void updateNews(MultipartFile img, UpdateNewsRequest request) {
-        News news = newsRepository.findById(request.getNewsId())
+        News news = newsRepository.findByPublicId(request.getPublicNewsId())
                 .orElseThrow(() -> new AppException(ErrorCode.NEWS_NOT_FOUND));
 
         if (img != null && !img.isEmpty()) {
@@ -96,7 +98,7 @@ public class NewsService {
             news.setImage(imgUpload);
         }
         newsMapping.mappingNews(news, request);
-        Instructor instructor = userService.existingInstructor(request.getInstructorId());
+        Instructor instructor = userService.existingInstructor(request.getPublicInstructorId());
         news.setInstructor(instructor);
 
         // Update NewsDetail
@@ -111,8 +113,8 @@ public class NewsService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void deleteNews(Long newsId) {
-        News news = newsRepository.findById(newsId)
+    public void deleteNews(UUID publicNewsId) {
+        News news = newsRepository.findByPublicId(publicNewsId)
                 .orElseThrow(() -> new AppException(ErrorCode.NEWS_NOT_FOUND));
 
         newsRepository.delete(news);
@@ -121,7 +123,7 @@ public class NewsService {
     @Transactional(rollbackFor = Exception.class)
     public void createComment(CreateNewsCommentRequest request) {
         User user = userService.existingUser(request.getUserId());
-        News news = newsRepository.findById(request.getNewsId())
+        News news = newsRepository.findByPublicId(request.getPublicNewsId())
                 .orElseThrow(() -> new AppException(ErrorCode.NEWS_NOT_FOUND));
         NewsComment comment = NewsComment.builder()
                 .comment(request.getComment())

@@ -85,12 +85,6 @@ public class UserService {
         return user;
     }
 
-    public Instructor existingInstructor(Long id) {
-        Instructor instructor = instructorRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-        return instructor;
-    }
-
     public Instructor existingInstructor(UUID publicInstructorId) {
         Instructor instructor = instructorRepository.findByPublicId(publicInstructorId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));

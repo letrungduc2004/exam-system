@@ -3,6 +3,7 @@ package com.example.exam_system.features.news.dto.response;
 import lombok.*;
 
 import java.util.Date;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -10,7 +11,7 @@ import java.util.Date;
 @AllArgsConstructor
 @Builder
 public class NewsRelatedDetailResponse {
-    private Long id;
+    private UUID publicNewsId;
     private String title;
     private Date date;
     private String image;

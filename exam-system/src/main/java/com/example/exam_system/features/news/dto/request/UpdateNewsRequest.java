@@ -4,6 +4,7 @@ import lombok.*;
 
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -11,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class UpdateNewsRequest {
-    private Long newsId;
+    private UUID publicNewsId;
     private String title;
     private String category;// thong-bao, du-hoc-viec-lam, meo-thi
     private String subTitle; // Tóm tắt nội dung
@@ -23,7 +24,7 @@ public class UpdateNewsRequest {
     private Boolean isPopular;
 
     // Teacher
-    private Long instructorId;
+    private UUID publicInstructorId;
 
     // New Details
     private List<UpdateNewsDetailRequest> newDetail;

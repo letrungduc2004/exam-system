@@ -16,6 +16,6 @@ import java.util.UUID;
 @Builder
 public class CreateNewsCommentRequest {
     private UUID userId;
-    private Long newsId;
+    private UUID publicNewsId;
     private String comment;
 }

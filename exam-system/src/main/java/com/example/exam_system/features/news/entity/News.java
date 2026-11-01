@@ -2,6 +2,9 @@ package com.example.exam_system.features.news.entity;
 import com.example.exam_system.features.account.entity.Instructor;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import java.util.UUID;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -19,6 +22,10 @@ public class News {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
+
+    @Column(name = "public_id", unique = true, updatable = false, nullable = false)
+    @JdbcTypeCode(SqlTypes.UUID)
+    UUID publicId;
     // thong-bao, du-hoc-viec-lam, meo-thi
     String category;
     String title;
@@ -47,5 +54,12 @@ public class News {
     public void addNewsAndNewsDetail(NewsDetail d) {
         this.detail.add(d);
         d.setNews(this);
+    }
+
+    @PrePersist
+    public void prePersist() {
+        if (this.publicId == null) {
+            this.publicId = UUID.randomUUID();
+        }
     }
 }

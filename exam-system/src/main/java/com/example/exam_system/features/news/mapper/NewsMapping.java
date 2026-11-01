@@ -19,7 +19,7 @@ public interface NewsMapping {
     NewsDetail toNewsDetail(CreateNewsDetailRequest request);
 
     // Mapping to Update
-    @Mapping(target = "instructor", source = "instructorId", ignore = true)
+    @Mapping(target = "instructor", ignore = true)
     @Mapping(target = "detail", source = "newDetail", ignore = true)
     void mappingNews (@MappingTarget News news, UpdateNewsRequest request);
 

@@ -13,11 +13,12 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface NewsRepository extends JpaRepository<News, Long> {
 
-    @Query("select new com.example.exam_system.features.news.dto.response.NewsResponse(n.id , n.category, n.title, n.subTitle, " +
+    @Query("select new com.example.exam_system.features.news.dto.response.NewsResponse(n.publicId , n.category, n.title, n.subTitle, " +
             "n. date, n.readTime, n.image, n.views, n.isHero, n.isTrending, n.isPopular, ins.fullName, ins.avatar) " +
             "from  News n " +
             "join n.instructor ins " +
@@ -25,14 +26,16 @@ public interface NewsRepository extends JpaRepository<News, Long> {
 
     Page<NewsResponse> getNews(String type, Pageable pageable);
     @Query("select new com.example.exam_system.features.news.dto.response.NewsDetailResponse(" +
-            "n.id, n.category, n.title, n.subTitle, n.date, n.readTime, n.image, n.views, n.instructor.id ) " +
+            "n.id, n.publicId, n.category, n.title, n.subTitle, n.date, n.readTime, n.image, n.views, n.instructor.id ) " +
             "from News n " +
-            "where n.id = :id")
-    Optional<NewsDetailResponse> getNewsById(@Param("id") Long id);
+            "where n.publicId = :publicNewsId")
+    Optional<NewsDetailResponse> getNewsById(@Param("publicNewsId") UUID publicNewsId);
 
     @Query("select new com.example.exam_system.features.news.dto.response.NewsRelatedDetailResponse(" +
-            "n.id, n.title, n.date, n.image) " +
+            "n.publicId, n.title, n.date, n.image) " +
             "from News n " +
             "where n.id <> :newsId and (:category is null or n.category = :category)")
     List<NewsRelatedDetailResponse> getRelatedNews(@Param("newsId") Long newsId, @Param("category") String category, Pageable pageable);
+
+    Optional<News> findByPublicId(UUID publicId);
 }

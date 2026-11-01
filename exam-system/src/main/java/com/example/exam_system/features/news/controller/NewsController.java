@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 //import tools.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -37,12 +38,12 @@ public class NewsController {
         return response;
     }
 
-    @GetMapping("/news-detail/{newsId}")
-    public APIResponse<NewsDetailResponse> getNewsDetail(@PathVariable(name = "newsId") Long newsId) {
+    @GetMapping("/news-detail/{publicNewsId}")
+    public APIResponse<NewsDetailResponse> getNewsDetail(@PathVariable(name = "publicNewsId") UUID publicNewsId) {
         APIResponse<NewsDetailResponse> response = APIResponse.<NewsDetailResponse>builder()
                 .code(1000)
                 .message("Chi tiết bài tin")
-                .data(newsService.getNewsDetail(newsId))
+                .data(newsService.getNewsDetail(publicNewsId))
                 .build();
         return response;
     }
@@ -70,9 +71,9 @@ public class NewsController {
         return response;
     }
 
-    @DeleteMapping("/news/{newsId}")
-    public APIResponse<Void> deleteNews(@PathVariable(name = "newsId") Long id) {
-        newsService.deleteNews(id);
+    @DeleteMapping("/news/{publicNewsId}")
+    public APIResponse<Void> deleteNews(@PathVariable(name = "publicNewsId") UUID publicNewsId) {
+        newsService.deleteNews(publicNewsId);
         APIResponse<Void> response = APIResponse.<Void>builder()
                 .code(1000)
                 .message("Đã xóa news thành công")

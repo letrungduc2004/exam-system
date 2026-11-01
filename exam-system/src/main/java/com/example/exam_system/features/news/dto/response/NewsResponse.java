@@ -6,6 +6,7 @@ import jakarta.persistence.TemporalType;
 import lombok.*;
 
 import java.util.Date;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -13,7 +14,7 @@ import java.util.Date;
 @AllArgsConstructor
 @Builder
 public class NewsResponse {
-    private Long newsId;;
+    private UUID publicNewsId;
     private String category;
     private String title;
     private String subTitle;

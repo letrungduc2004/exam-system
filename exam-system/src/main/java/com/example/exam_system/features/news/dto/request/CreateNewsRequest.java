@@ -4,6 +4,7 @@ import lombok.*;
 
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -22,7 +23,7 @@ public class CreateNewsRequest {
     private Boolean isPopular;
 
     // Teacher
-    private Long instructorId;
+    private UUID publicInstructorId;
 
     // New Details
     private List<CreateNewsDetailRequest> newDetail;

@@ -9,16 +9,21 @@ import lombok.*;
 
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@JsonPropertyOrder({"id", "category", "title", "subTitle", "date", "readTime", "image", "views", "header", "content", "instructorResponse", "related", "comment"})
+@JsonPropertyOrder({"publicNewsId", "category", "title", "subTitle", "date", "readTime", "image", "views", "header", "content", "instructorResponse", "related", "comment"})
 public class NewsDetailResponse {
     // news
+    private UUID publicNewsId;
+
+    @JsonIgnore
     private Long id;
+
     private String category;
     private String title;
     private String subTitle;
@@ -39,8 +44,9 @@ public class NewsDetailResponse {
     @JsonIgnore
     private Long instructorId;
 
-    public NewsDetailResponse(Long id, String category, String title, String subTitle, Date date, String readTime, String image, Long views, Long instructorId) {
+    public NewsDetailResponse(Long id, UUID publicNewsId, String category, String title, String subTitle, Date date, String readTime, String image, Long views, Long instructorId) {
         this.id = id;
+        this.publicNewsId = publicNewsId;
         this.category = category;
         this.title = title;
         this.subTitle = subTitle;
