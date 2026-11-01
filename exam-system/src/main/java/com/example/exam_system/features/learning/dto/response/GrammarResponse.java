@@ -2,13 +2,15 @@ package com.example.exam_system.features.learning.dto.response;
 
 import lombok.*;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class GrammarResponse {
-    private Long id;
+    private UUID publicGrammarId;
     private String level;       // N5, N4, N3
     private String structure;   // N + に対して
     private String meaning;     // Đối với, về phía...

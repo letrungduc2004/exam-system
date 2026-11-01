@@ -2,13 +2,15 @@ package com.example.exam_system.features.learning.dto.response;
 
 import lombok.*;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class VocabularyResponse {
-    private Long id;
+    private UUID publicVocabularyId;
     private String level;       // N5, N4, N3
     private String wordType;    // danh từ, động từ...
     private String hiragana;    // せいかく

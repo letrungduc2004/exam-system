@@ -2,6 +2,8 @@ package com.example.exam_system.features.learning.dto.response;
 
 import lombok.*;
 
+import java.util.UUID;
+
 import java.util.List;
 
 @Getter
@@ -10,7 +12,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class KanjiResponse {
-    private Long id;
+    private UUID publicKanjiId;
 
     private String level;       // N5, N4, N3
     private String kanjiCharacter;   // 親
