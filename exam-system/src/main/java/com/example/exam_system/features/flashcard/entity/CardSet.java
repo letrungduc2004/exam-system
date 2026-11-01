@@ -2,6 +2,9 @@ package com.example.exam_system.features.flashcard.entity;
 
 import com.example.exam_system.features.account.entity.User;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,6 +16,10 @@ public class CardSet {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "public_id", unique = true, updatable = false, nullable = false)
+    @JdbcTypeCode(SqlTypes.UUID)
+    private UUID publicId;
 
     private String name;
 
@@ -26,4 +33,11 @@ public class CardSet {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
+
+    @PrePersist
+    public void prePersist() {
+        if (this.publicId == null) {
+            this.publicId = UUID.randomUUID();
+        }
+    }
 }

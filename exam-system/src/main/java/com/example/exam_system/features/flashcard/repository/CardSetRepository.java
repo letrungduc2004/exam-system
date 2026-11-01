@@ -8,14 +8,17 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface CardSetRepository extends JpaRepository<CardSet, Long> {
 
+    Optional<CardSet> findByPublicId(UUID publicId);
+
     @Query("""
                 select new com.example.exam_system.features.flashcard.dto.response.CardSetResponse(
-                    c.id,
+                    c.publicId,
                     c.name,
                     c.level,
                     c.type,
@@ -38,7 +41,7 @@ public interface CardSetRepository extends JpaRepository<CardSet, Long> {
 
 
     @Query("select new com.example.exam_system.features.flashcard.dto.response.CardSetResponse " +
-            "(c.id, c.name, c.level, c.type, c.description) from CardSet c " +
+            "(c.publicId, c.name, c.level, c.type, c.description) from CardSet c " +
             "where c.type = 'he_thong'")
     List<CardSetResponse> getCardSetNotToken();
 

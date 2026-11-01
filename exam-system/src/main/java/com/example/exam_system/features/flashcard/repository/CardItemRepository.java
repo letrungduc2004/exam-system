@@ -10,7 +10,7 @@ import java.util.List;
 @Repository
 public interface CardItemRepository extends JpaRepository<CardItem, Long> {
     @Query("select new com.example.exam_system.features.flashcard.dto.response.CardItemResponse" +
-            "(c.id, c.word, c.sinoVietnamese, c.meaning, c.type) from CardItem c " +
+            "(c.publicId, c.word, c.sinoVietnamese, c.meaning, c.type) from CardItem c " +
             "where c.cardSet.id =:cardSetId")
     List<CardItemResponse> getCardItem(Long cardSetId);
 }

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,12 +29,12 @@ public class FlashCardController {
         return response;
     }
 
-    @GetMapping("/card-item/{cardSetId}")
+    @GetMapping("/card-item/{publicCardSetId}")
     public APIResponse<List<CardItemResponse>> cardTest(
-            @PathVariable(name = "cardSetId") Long cardSetId) {
+            @PathVariable(name = "publicCardSetId") UUID publicCardSetId) {
         APIResponse<List<CardItemResponse>> response = APIResponse.<List<CardItemResponse>>builder()
                 .code(1000)
-                .data(flashcardService.getCardItem(cardSetId))
+                .data(flashcardService.getCardItem(publicCardSetId))
                 .build();
         return response;
     }

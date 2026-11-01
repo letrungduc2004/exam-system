@@ -2,6 +2,8 @@ package com.example.exam_system.features.flashcard.dto.request;
 
 import lombok.*;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -9,5 +11,5 @@ import lombok.*;
 @Builder
 public class CreateCardTestRequest {
     private Boolean isRemember;
-    private Long cardItemId;
+    private UUID publicCardItemId;
 }

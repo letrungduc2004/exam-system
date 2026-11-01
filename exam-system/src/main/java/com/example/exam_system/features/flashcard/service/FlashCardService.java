@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -89,22 +90,22 @@ public class FlashCardService {
     }
 
 
-    // Lấy danh sách CardItem, hiển thị theo cardSetId
+    // Lấy danh sách CardItem, hiển thị theo publicCardSetId
     // Chỉ khi đăng nhập mới được làm
-    public List<CardItemResponse> getCardItem(Long cardSetId) {
+    public List<CardItemResponse> getCardItem(UUID publicCardSetId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = userService.findByUserName(authentication.getName());
         // Kiểm tra nếu người dùng cố tình làm không phải do mình tạo hay hệ thống thì báo lỗi
         // Card hệ thống
-        CardSet cardSet = cardSetRepository.findById(cardSetId)
+        CardSet cardSet = cardSetRepository.findByPublicId(publicCardSetId)
                 .orElseThrow(() -> new AppException(ErrorCode.FLASHCARD_NOT_FOUND));
         if (!cardSet.getType().equals("he_thong")) {
-            Long checkCardValid = cardSetRepository.countCardSet(user.getId(), cardSetId);
+            Long checkCardValid = cardSetRepository.countCardSet(user.getId(), cardSet.getId());
             if (checkCardValid > 0) {
                 throw new AppException(ErrorCode.FLASHCARD_INVALID);
             }
         }
-        List<CardItemResponse> item = cardItemRepository.getCardItem(cardSetId);
+        List<CardItemResponse> item = cardItemRepository.getCardItem(cardSet.getId());
         return item;
     }
 
