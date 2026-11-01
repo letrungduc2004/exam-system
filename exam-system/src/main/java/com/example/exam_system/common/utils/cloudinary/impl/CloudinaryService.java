@@ -1,11 +1,14 @@
-package com.example.exam_system.common.utils.cloudinary.service.impl;
+package com.example.exam_system.common.utils.cloudinary.impl;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
-import com.example.exam_system.common.utils.cloudinary.service.CloudinaryFunction;
+import com.example.exam_system.common.utils.cloudinary.CloudinaryFunction;
+import com.example.exam_system.configuration.exception.AppException;
+import com.example.exam_system.configuration.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -17,43 +20,37 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
 
-@Service
+@Component
 @RequiredArgsConstructor
 @Slf4j
 public class CloudinaryService implements CloudinaryFunction {
     private final Cloudinary cloudinary;
 
     @Override
-    public String uploadImage(MultipartFile file) throws IOException {
+    public String uploadImage(MultipartFile file) {
         if (file.getOriginalFilename() == null) {
             throw new IllegalArgumentException("File name không được để trống");
         }
+        // Lấy tên file
         String publicValue = generatePublicValue(file.getOriginalFilename());
-        File fileUpload = convert(file, publicValue);
         try {
-            Map uploadResult = cloudinary.uploader().upload(fileUpload, ObjectUtils.asMap("public_id", publicValue));
+            Map uploadResult = cloudinary.uploader()
+                    .upload(file.getBytes(), ObjectUtils.asMap("public_id", publicValue));
             return uploadResult.get("secure_url").toString();
-        } finally {
-            cleanDisk(fileUpload);
+        } catch(IOException e) {
+            deleteImage(publicValue);
+            throw new AppException(ErrorCode.CLOUDINARY_SERVICE_FAIL);
         }
     }
 
-    private File convert(MultipartFile file, String publicValue) throws IOException {
-        File convFile = new File(StringUtils.join(publicValue,
-                getFileName(file.getOriginalFilename())[1]));
-        try (InputStream is = file.getInputStream()) {
-            Files.copy(is, convFile.toPath());
-        }
-        return convFile;
-    }
-
-    private void cleanDisk(File file) {
+    @Override
+    public boolean deleteImage(String publicId) {
         try {
-            log.info("file.toPath(): {}", file.toPath());
-            Path filePath = file.toPath();
-            Files.delete(filePath);
+            Map result = cloudinary.uploader().destroy(publicId, ObjectUtils.emptyMap());
+            // Cloudinary trả về {"result":"ok"} nếu xóa thành công
+            return "ok".equals(result.get("result"));
         } catch (IOException e) {
-            log.error("Error");
+            throw new AppException(ErrorCode.CLOUDINARY_SERVICE_FAIL);
         }
     }
 

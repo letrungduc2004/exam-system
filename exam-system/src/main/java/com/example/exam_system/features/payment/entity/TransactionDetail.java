@@ -6,17 +6,19 @@ import lombok.experimental.FieldDefaults;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "sepay_transactions",
-        uniqueConstraints = @UniqueConstraint(columnNames = "sepayId"))
+@Table(name = "transaction_details")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class SepayTransaction {
+public class TransactionDetail {
+
     @Id
-    private Long id; // Id webHook
+    // Id webHook gửi về
+    // (ID giao dịch trên SePay. Giá trị này không đổi qua mọi lần retry và replay, dùng làm khóa chống trùng.)
+    private Long id;
 
     // Tên ngân hàng
     private String gateway;

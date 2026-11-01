@@ -2,8 +2,8 @@ package com.example.exam_system.features.exam_attempt.pattern.impl;
 
 import com.example.exam_system.common.rules.BJTRules;
 import com.example.exam_system.features.exam_attempt.dto.response.ScoreRangeResponse;
-import com.example.exam_system.common.enums.ATTEMPTSTATUS;
-import com.example.exam_system.common.enums.EXAMTYPE;
+import com.example.exam_system.common.enums.AttemptStatus;
+import com.example.exam_system.common.enums.ExamType;
 import com.example.exam_system.features.account.entity.User;
 import com.example.exam_system.features.exam.dto.response.ExamFieldResponse;
 import com.example.exam_system.features.exam.entity.Exam;
@@ -46,7 +46,7 @@ public class BJTPattern implements ExamStrategy {
 
     @Override
     public String examType() {
-        return EXAMTYPE.BJT.name();
+        return ExamType.BJT.name();
     }
 
     @Override
@@ -62,7 +62,7 @@ public class BJTPattern implements ExamStrategy {
         ExamAttempt attempt = ExamAttempt.builder()
                 .startTime(LocalDateTime.now())
                 .submitTime(null)
-                .status(ATTEMPTSTATUS.STARTED.name())
+                .status(AttemptStatus.STARTED.name())
                 .currentPart(null)
                 .correctAnswersCount(0L)
                 .totalScore(0.0)
@@ -82,6 +82,7 @@ public class BJTPattern implements ExamStrategy {
         List<Long> questionId = studentAnswer.stream().map(value -> value.getQuestionId())
                 .collect(Collectors.toList());
 
+        // Danh sách câu hỏi mà student đã chọn trong bài thi
         List<StudentAnswer> getQuestion = studentAnswerRepository.getAllQuestionAnswer(examAttempt.getId(), questionId);
         Map<Long, StudentAnswer> mappingQuestion = new HashMap<>();
         for (StudentAnswer request : getQuestion) {
@@ -112,7 +113,7 @@ public class BJTPattern implements ExamStrategy {
     @Override
     public ExamAttempt submitExam(ExamAttempt attempt) {
         GradingResultResponse calculate = calculateScore(attempt);
-        attempt.setStatus(ATTEMPTSTATUS.SUBMITTED.name());
+        attempt.setStatus(AttemptStatus.SUBMITTED.name());
         attempt.setSubmitTime(LocalDateTime.now());
         attempt.setCorrectAnswersCount(calculate.getCountQuesCorrect());
         attempt.setTotalScore(calculate.getScore());

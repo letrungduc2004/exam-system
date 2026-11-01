@@ -6,9 +6,10 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 
-@Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-public interface CreateSyllabusMapping {
+import java.util.ArrayList;
+import java.util.List;
 
-    @Mapping(target = "title", source = "syllabusTitle")
+@Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+public interface SyllabusMapping {
     CourseSyllabus toCourseSyllabus(CreateSyllabusRequest request);
 }

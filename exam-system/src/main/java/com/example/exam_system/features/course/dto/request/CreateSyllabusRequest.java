@@ -7,5 +7,8 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CreateSyllabsRequest {
+public class CreateSyllabusRequest {
+    private String stageLabel; // chặng 1
+    private String title;
+    private String content;
 }

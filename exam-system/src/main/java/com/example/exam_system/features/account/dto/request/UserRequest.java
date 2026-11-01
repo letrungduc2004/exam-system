@@ -14,8 +14,8 @@ import java.util.Set;
 @AllArgsConstructor
 @Builder
 public class UserRequest {
-    @NotEmpty(message = "FULLNAME_EMPTY")
-    private String fullName;
+
+
 
     @NotEmpty(message = "PASSWORD_EMPTY")
     @PasswordValidation(message = "PASSWORD_ISVALID")

@@ -18,10 +18,6 @@ public class OptionService {
         return optionRepository.getReferenceById(optionId);
     }
 
-    public   List<OptionFieldResponse> getOptionByQuestionId(List<Long> questionId){
-        return optionRepository.getOptionByQuestionId(questionId);
-    }
-
     public List<QuestionProjection> getQuestionByPartId(Long partId){
         return optionRepository.getQuestionByPartId(partId);
     }

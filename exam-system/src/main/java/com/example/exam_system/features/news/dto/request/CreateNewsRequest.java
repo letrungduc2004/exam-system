@@ -1,23 +1,29 @@
 package com.example.exam_system.features.news.dto.request;
 
-import jakarta.persistence.Column;
 import lombok.*;
+
+import java.util.Date;
+import java.util.List;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CreateNews {
-    private String category;
+public class CreateNewsRequest {
     private String title;
-    private String subTitle;
-    private Data date;
+    private String category;// thong-bao, du-hoc-viec-lam, meo-thi
+    private String subTitle; // Tóm tắt nội dung
+    private Date date; // 2026/04/03
     private String readTime; // Thời gian đọc: 5 phút
     private Long views; //  "6.9k"
     private Boolean isHero;
     private Boolean isTrending;
     private Boolean isPopular;
 
+    // Teacher
     private Long instructorId;
+
+    // New Details
+    private List<CreateNewsDetailRequest> newDetail;
 }

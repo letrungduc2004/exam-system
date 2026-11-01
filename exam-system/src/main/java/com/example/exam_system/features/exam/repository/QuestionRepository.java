@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface QuestionRepository extends JpaRepository<Question, Long> {
@@ -39,4 +40,9 @@ public interface QuestionRepository extends JpaRepository<Question, Long> {
             "where q.examPart.id in :partId " +
             "order by q.id asc ")
     List<QuestionHistoryResponse> getQuestionForHistory(@Param("partId") List<Long> partId);
+
+    @Query("select q from Question q " +
+            "join fetch q.options ops " +
+            "where q.id =:questionId")
+    Optional<Question> getQuestionById(Long questionId);
 }

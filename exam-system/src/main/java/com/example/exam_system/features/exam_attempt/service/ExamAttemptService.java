@@ -1,6 +1,6 @@
 package com.example.exam_system.features.exam_attempt.service;
 
-import com.example.exam_system.common.enums.ATTEMPTSTATUS;
+import com.example.exam_system.common.enums.AttemptStatus;
 import com.example.exam_system.configuration.exception.AppException;
 import com.example.exam_system.configuration.exception.ErrorCode;
 import com.example.exam_system.features.account.entity.User;
@@ -8,26 +8,26 @@ import com.example.exam_system.features.account.service.UserService;
 import com.example.exam_system.features.exam.dto.response.ExamFieldResponse;
 import com.example.exam_system.features.exam.entity.Exam;
 import com.example.exam_system.features.exam.service.ExamService;
+import com.example.exam_system.features.exam.service.QuestionCommentService;
+import com.example.exam_system.features.exam_attempt.dto.request.AIChatRequest;
 import com.example.exam_system.features.exam_attempt.dto.request.AnswerRequest;
 import com.example.exam_system.features.exam_attempt.dto.request.AttemptStartRequest;
 import com.example.exam_system.features.exam_attempt.dto.response.AttemptStartResponse;
 import com.example.exam_system.features.exam_attempt.dto.response.AttemptSubmitResponse;
 import com.example.exam_system.features.exam_attempt.entity.ExamAttempt;
-import com.example.exam_system.features.exam_attempt.entity.StudentAnswer;
 import com.example.exam_system.features.exam_attempt.mapper.AttemptExamMapping;
 import com.example.exam_system.features.exam_attempt.pattern.factory.ExamFactory;
 import com.example.exam_system.features.exam_attempt.pattern.strategy.ExamStrategy;
 import com.example.exam_system.features.exam_attempt.repository.ExamAttemptRepository;
 import com.example.exam_system.features.exam_attempt.repository.StudentAnswerRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 
 @Service
@@ -37,14 +37,16 @@ public class ExamAttemptService {
     private final StudentAnswerRepository studentAnswerRepository;
     private final UserService userService;
     private final ExamService examService;
+    private final QuestionCommentService questionCommentService;
     private final ExamFactory examFactory;
     private final AttemptExamMapping attemptMapping;
 
     @Transactional(rollbackFor = Exception.class)
     public AttemptStartResponse startExam(AttemptStartRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         // Kiểm tra danh tính User và Bài thi
+        User user = userService.findByUserName(authentication.getName());
         Exam exam = examService.existingExam(request.getPublicExamId());
-        User user = userService.existingUser(request.getUserId());
 
         // Tìm chiến lược phù hợp cho bài thi
         ExamStrategy typeStrategy = examFactory.strategyType(exam.getExamType());
@@ -99,6 +101,15 @@ public class ExamAttemptService {
         return attemptMapping.toAttemptSubmitResponse(submit);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteAttempt(UUID publicAttemptId) {
+        ExamAttempt attempt = examAttemptRepository.findByPublicId(publicAttemptId)
+                .orElseThrow(() -> new AppException(ErrorCode.EXAM_ATTEMPT_NOT_FOUND));
+        studentAnswerRepository.deleteByExamAttemptId(attempt.getId());
+        examAttemptRepository.delete(attempt);
+    }
+
+
     private ExamStrategy resolveStrategy(ExamAttempt attempt) {
         Exam exam = examService.existingExam(attempt.getExam().getPublicId());
         return examFactory.strategyType(exam.getExamType());
@@ -106,7 +117,7 @@ public class ExamAttemptService {
 
     private void validateAttemptInProgress(ExamAttempt attempt) {
         String status = attempt.getStatus();
-        if (status != null && !status.equals(ATTEMPTSTATUS.STARTED.name())) {
+        if (status != null && !status.equals(AttemptStatus.STARTED.name())) {
             throw new AppException(ErrorCode.EXAM_ATTEMPT_SUBMIT);
         }
     }

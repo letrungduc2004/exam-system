@@ -1,0 +1,52 @@
+package com.example.exam_system.features.flashcard.repository;
+
+import com.example.exam_system.features.flashcard.dto.response.CardSetResponse;
+import com.example.exam_system.features.flashcard.entity.CardSet;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.UUID;
+
+@Repository
+public interface CardSetRepository extends JpaRepository<CardSet, Long> {
+
+    @Query("""
+                select new com.example.exam_system.features.flashcard.dto.response.CardSetResponse(
+                    c.id,
+                    c.name,
+                    c.level,
+                    c.type,
+                    c.description
+                )
+                from CardSet c
+                where (
+                    (:type is null and (c.user.id = :userId or c.type = 'he_thong'))
+                    or
+                    (:type = 'ca_nhan' and c.user.id = :userId)
+                    or
+                    (:type = 'he_thong' and c.type = 'he_thong')
+                )
+            """)
+    List<CardSetResponse> getCardSet(
+            @Param("userId") UUID userId,
+            @Param("type") String type
+    );
+
+
+
+    @Query("select new com.example.exam_system.features.flashcard.dto.response.CardSetResponse " +
+            "(c.id, c.name, c.level, c.type, c.description) from CardSet c " +
+            "where c.type = 'he_thong'")
+    List<CardSetResponse> getCardSetNotToken();
+
+
+    // Kiểm tra nếu người dùng cố tình làm không phải do mình tạo hay hệ thống thì báo lỗi
+    @Query("select count(c) from CardSet c " +
+            "where c.id =:cardSetId and c.user.id !=:userId")
+    Long countCardSet(UUID userId, Long cardSetId);
+
+
+}

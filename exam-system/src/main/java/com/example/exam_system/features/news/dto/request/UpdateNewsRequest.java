@@ -10,7 +10,8 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CreateNewsRequest {
+public class UpdateNewsRequest {
+    private Long newsId;
     private String title;
     private String category;// thong-bao, du-hoc-viec-lam, meo-thi
     private String subTitle; // Tóm tắt nội dung
@@ -25,5 +26,5 @@ public class CreateNewsRequest {
     private Long instructorId;
 
     // New Details
-    private List<CreateNewsDetailRequest> newDetail;
+    private List<UpdateNewsDetailRequest> newDetail;
 }

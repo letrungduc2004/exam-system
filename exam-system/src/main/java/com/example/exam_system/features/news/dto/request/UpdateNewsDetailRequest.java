@@ -7,7 +7,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class CreateNewsDetailRequest {
+public class UpdateNewsDetailRequest {
     private String header;
     private String content;
 }

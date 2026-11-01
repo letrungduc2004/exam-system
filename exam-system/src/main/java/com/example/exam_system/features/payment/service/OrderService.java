@@ -1,47 +1,122 @@
 package com.example.exam_system.features.payment.service;
 
+import com.example.exam_system.common.enums.OrderStatus;
+import com.example.exam_system.features.account.entity.User;
+import com.example.exam_system.features.account.service.UserService;
+import com.example.exam_system.features.exam.entity.Exam;
+import com.example.exam_system.features.exam.service.ExamService;
+import com.example.exam_system.features.payment.dto.request.OrderRequest;
+import com.example.exam_system.features.payment.dto.response.OrderResponse;
+import com.example.exam_system.features.payment.dto.response.TransactionResponse;
+import com.example.exam_system.features.payment.entity.Order;
+import com.example.exam_system.features.payment.repository.OrderRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.UriComponentsBuilder;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
-import java.security.InvalidKeyException;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
+
 
 @Service
-public class PaymentService {
+@RequiredArgsConstructor
+public class OrderService {
 
-    @Value("${sepay.webhook.api-key}")
-    private String expectedApiKey;
+    @Value("${sepay.bank-account}")
+    private String bankAccount;
 
-    public void verifyApiKey(String authHeader) {
-        if (authHeader == null || authHeader.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing Authorization header");
+    @Value("${sepay.bank-code}")
+    private String bankCode;
+
+    private final OrderRepository orderRepository;
+    private final ExamService examService;
+    private final UserService userService;
+
+    @Transactional(readOnly = true)
+    public Page<TransactionResponse> getTransaction(String title, Pageable pageable) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = userService.findByUserName(authentication.getName());
+        if(title != null && title.isEmpty()){
+            title = null;
         }
-        String expected = "Apikey " + expectedApiKey;
-        // So sánh an toàn, tránh timing attack (MessageDigest = equal)
-        boolean matches = MessageDigest.isEqual(
-                authHeader.getBytes(StandardCharsets.UTF_8),
-                expected.getBytes(StandardCharsets.UTF_8)
-        );
-        if (!matches) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid API key");
+        Page<Order> orders = orderRepository.getInformationOrder(user.getId(), title, pageable);
+        List<TransactionResponse> mapping = new ArrayList<>();
+        for (Order o : orders) {
+            TransactionResponse response = TransactionResponse.builder()
+                    .orderCode(o.getOrderCode())
+                    .title(o.getExam().getTitle())
+                    .paidAt(o.getPaidAt())
+                    .unitPrice(o.getUnitPrice())
+                    .status(o.getStatus())
+                    .build();
+            mapping.add(response);
         }
+        return new PageImpl<>(mapping, orders.getPageable(), orders.getTotalElements());
     }
 
-//    private String computeHmacHex(String data) {
-//        try {
-//            Mac mac = Mac.getInstance("HmacSHA256");
-//            mac.init(new SecretKeySpec(hmacSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-//            byte[] hashBytes = mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
-//            return HexFormat.of().formatHex(hashBytes); // dạng hex, ví dụ "a3f5c8e9..."
-//        } catch (NoSuchAlgorithmException | InvalidKeyException e) {
-//            throw new IllegalStateException("Không thể tính HMAC", e);
-//        }
-//    }
+    @Transactional(rollbackFor = Exception.class)
+    public OrderResponse createOrder(OrderRequest request) {
+        Exam exam = examService.existingExam(request.getPublicExamId());
+        String orderCode = generateOrderCode();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = userService.findByUserName(authentication.getName());
+
+        Order order = Order.builder()
+                .orderCode(orderCode)
+                .status(OrderStatus.PENDING.name())
+                .unitPrice((long) exam.getPrice().doubleValue())
+                .isActive(false)
+                .exam(exam)
+                .user(user)
+                .createdAt(LocalDateTime.now())
+                .paidAt(null)
+                .build();
+        orderRepository.save(order);
+
+        return OrderResponse.builder()
+                .orderCode(orderCode)
+                .totalPrice(exam.getPrice())
+                .qrUrl(buildQrUrl(orderCode, exam.getPrice()))
+                .build();
+    }
+
+    private String generateOrderCode() {
+        String prefix = "DH";
+        int length = 9; // random 9 kí tự
+        String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        String code;
+        do {
+            StringBuilder sb = new StringBuilder(prefix);
+            for (int i = 0; i < length; i++) {
+                sb.append(chars.charAt(ThreadLocalRandom.current().nextInt(chars.length())));
+            }
+            code = sb.toString();
+        } while (orderRepository.existsByOrderCode(code));
+        return code;
+    }
+
+    public String buildQrUrl(String orderCode, double amount) {
+        // UriComponentsBuilder: xây dựng URL thay thế  nối chuỗi thủ công
+        return UriComponentsBuilder.fromUriString("https://qr.sepay.vn/img")
+                .queryParam("acc", bankAccount)
+                .queryParam("bank", bankCode)
+                .queryParam("amount", (long) amount)
+                .queryParam("des", orderCode) // Nội dung ck
+                .toUriString();
+    }
+
+    public String getOrderStatus(String orderCode) {
+        Order order = orderRepository.findByOrderCode(orderCode)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+        return order.getStatus();
+    }
 }

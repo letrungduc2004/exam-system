@@ -12,11 +12,12 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 public class AttemptSubmitResponse {
-    private UUID publicId;
+    private UUID publicAttemptId;
     private String examName;
     private LocalDateTime submitTime;
     private Double totalScore;
     private String correctAnswersCount;
+    private String status ;
     private Boolean isPassed;
     private String message;
 }

@@ -3,8 +3,11 @@ package com.example.exam_system.features.exam_attempt.repository;
 import com.example.exam_system.features.exam.repository.projection.QuestionProjection;
 import com.example.exam_system.features.exam_attempt.entity.StudentAnswer;
 import com.example.exam_system.features.exam_attempt.repository.projection.AnswerProjection;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -35,4 +38,9 @@ public interface StudentAnswerRepository extends JpaRepository<StudentAnswer, Lo
             "where an.examAttempt.id =:attemptId " +
             "and exPa.id =:partId ")
     List<AnswerProjection> getAllQuestionJLPT(Long attemptId, Long partId);
+
+    @Modifying
+    @Transactional
+    @Query("delete from StudentAnswer sa where sa.examAttempt.id = :attemptId")
+    void deleteByExamAttemptId(@Param("attemptId") Long attemptId);
 }

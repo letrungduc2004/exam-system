@@ -1,8 +1,9 @@
 package com.example.exam_system.features.account.mapper;
 
-import com.example.exam_system.features.account.dto.request.AuthenticationRequest;
-import com.example.exam_system.features.account.dto.request.UserRequest;
-import com.example.exam_system.features.account.dto.response.AuthenticationResponse;
+import com.example.exam_system.features.account.dto.request.InstructorRequest;
+import com.example.exam_system.features.account.dto.request.RegisterRequest;
+import com.example.exam_system.features.account.dto.response.RegisterResponse;
+import com.example.exam_system.features.account.entity.Instructor;
 import com.example.exam_system.features.account.entity.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -12,8 +13,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 public interface AuthenticationMapping {
 
     @Mapping(target = "roles", ignore = true)
-    User toUser(AuthenticationRequest request);
+    User toUser(RegisterRequest request);
 
-    AuthenticationResponse toAuthenticationResponse(User user);
-
+    RegisterResponse toAuthenticationResponse(User user);
 }

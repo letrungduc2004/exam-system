@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/learning")
 @RequiredArgsConstructor
 public class LearningController {
 

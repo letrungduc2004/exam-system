@@ -16,5 +16,6 @@ public class AttemptHistoryResponse {
    private String startTime;
    private String totalTime;
    private String totalScore;
+   private String correctAnswersCount;
    private Boolean isPassed;
 }

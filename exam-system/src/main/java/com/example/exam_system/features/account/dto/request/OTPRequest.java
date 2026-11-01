@@ -9,7 +9,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class VerifierOtpRequest {
+public class OTPRequest {
     @NotEmpty(message = "EMAIL_EMPTY")
     @Email(message = "EMAIL_ISVALID")
     private String email;

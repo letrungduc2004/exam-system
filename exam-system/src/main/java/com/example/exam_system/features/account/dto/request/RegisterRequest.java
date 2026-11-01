@@ -10,7 +10,7 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AuthenticationRequest {
+public class RegisterRequest {
     @NotEmpty(message = "USERNAME_EMPTY")
     private String userName;
 

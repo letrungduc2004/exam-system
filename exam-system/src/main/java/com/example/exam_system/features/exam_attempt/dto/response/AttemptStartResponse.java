@@ -13,6 +13,5 @@ import java.util.UUID;
 public class AttemptStartResponse {
     private UUID publicAttemptId;
     private UUID publicExamId;
-    private UUID userId;
     private LocalDateTime startTime;
 }

@@ -10,7 +10,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class AuthenticationResponse {
+public class RegisterResponse {
     private UUID id;
     private String userName;
     private String fullName;

@@ -46,6 +46,7 @@ JSON STRUCTURE AI-SYSTEM
         "daily_study_minutes": 60
     },
     "scoring_rules": {
+        "max_score": 180,
         "overall_pass_mark": 95,
         "sectional_pass_marks": {
             "language_knowledge": 19,
@@ -55,7 +56,6 @@ JSON STRUCTURE AI-SYSTEM
     },
     "current_attempt": {
         "score": 88,
-        "max_score": 180,
         "passed": false,
         "fail_reason": "READING_SECTION_BELOW_THRESHOLD"
     },

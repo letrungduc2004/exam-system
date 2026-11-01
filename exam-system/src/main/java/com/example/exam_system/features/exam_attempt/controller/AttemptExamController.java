@@ -60,4 +60,17 @@ public class AttemptExamController {
                 .build();
         return apiResponse;
     }
+
+    // Xóa bài thi khởi tạo
+    @DeleteMapping("/exam-attempt/{publicAttemptId}")
+    public APIResponse<Void> deleteAttempt(@PathVariable(name = "publicAttemptId") UUID publicAttemptId) {
+        examAttemptService.deleteAttempt(publicAttemptId);
+        APIResponse<Void> apiResponse = APIResponse.<Void>builder()
+                .code(1000)
+                .message("Đã xóa thành công")
+                .build();
+        return apiResponse;
+    }
+
+
 }

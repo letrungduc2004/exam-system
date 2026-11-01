@@ -1,5 +1,5 @@
 package com.example.exam_system.common.enums;
 
-public enum EXAMTYPE {
+public enum ExamType {
     JLPT, BJT
 }

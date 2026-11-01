@@ -1,8 +1,6 @@
 package com.example.exam_system.features.exam_attempt.mapper;
 
-import com.example.exam_system.common.enums.EXAMTYPE;
-import com.example.exam_system.features.exam.dto.response.ExamHistoryResponse;
-import com.example.exam_system.features.exam_attempt.dto.response.AttemptDetailResponse;
+import com.example.exam_system.common.enums.ExamType;
 import com.example.exam_system.features.exam_attempt.dto.response.AttemptHistoryResponse;
 import com.example.exam_system.features.exam_attempt.entity.ExamAttempt;
 import org.mapstruct.Mapper;
@@ -22,6 +20,7 @@ public interface AttemptHistoryMapping {
     @Mapping(target = "startTime", source = "startTime", qualifiedByName = "definedByStartTime")
     @Mapping(target = "totalScore", expression = "java(definedTotalScore(attempt))")
     @Mapping(target = "totalTime", expression = "java(definedSubmitTime(attempt))")
+    @Mapping(target = "correctAnswersCount", expression = "java(definedCorrectCount(attempt))")
     AttemptHistoryResponse toAttemptHistory(ExamAttempt attempt);
     List<AttemptHistoryResponse> toAttemptListHistory(List<ExamAttempt> attempt);
 
@@ -38,11 +37,21 @@ public interface AttemptHistoryMapping {
     @Named("definedTotalScore")
     default String definedTotalScore(ExamAttempt attempt) {
         StringBuilder builder = new StringBuilder();
-        if ((attempt.getExam().getExamType().equals(EXAMTYPE.JLPT.name()))) {
+        if ((attempt.getExam().getExamType().equals(ExamType.JLPT.name()))) {
             return String.valueOf(attempt.getTotalScore()) + "/" + 180;
         }
         return String.valueOf(attempt.getTotalScore()) + "/" + 800;
 
+    }
+
+    @Named("definedCorrectCount")
+    default String definedCorrectCount(ExamAttempt attempt) {
+        if (attempt == null || attempt.getExam() == null) {
+            return "0/0";
+        }
+        long correctQuestion = attempt.getCorrectAnswersCount();
+        long totalQuestion = attempt.getExam().getTotalQuestion();
+        return correctQuestion + "/" + totalQuestion;
     }
 
     @Named("definedSubmitTime")

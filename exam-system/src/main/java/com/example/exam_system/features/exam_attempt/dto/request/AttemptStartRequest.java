@@ -10,6 +10,5 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 public class AttemptStartRequest {
-    private UUID userId;
     private UUID publicExamId;
 }

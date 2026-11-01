@@ -1,4 +1,5 @@
 package com.example.exam_system.features.exam.entity;
+
 import com.example.exam_system.features.account.entity.User;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -18,7 +19,7 @@ public class ExamComment {
 
     String comment;
 
-    private Integer ratingCount;
+    Integer ratingCount;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "exam_id")

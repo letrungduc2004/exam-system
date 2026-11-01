@@ -6,4 +6,5 @@ import java.io.IOException;
 
 public interface CloudinaryFunction {
    String uploadImage(MultipartFile multipartFile);
+   boolean deleteImage(String publicId);
 }

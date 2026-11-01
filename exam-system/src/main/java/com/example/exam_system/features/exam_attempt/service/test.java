@@ -1,8 +1,12 @@
 package com.example.exam_system.features.exam_attempt.service;
 
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
 import java.security.SecureRandom;
 import java.util.*;
-
+@Slf4j
 public class test {
     public static void main(String[] args) {
 //        Map<Integer, String> testt = new HashMap<>();
@@ -43,5 +47,6 @@ public class test {
         // Encode sang Base64 để dễ lưu trữ/hiển thị
         String base64Key = Base64.getEncoder().encodeToString(key);
         System.out.println("Secure 256-bit key (Base64): " + base64Key);
+
     }
 }

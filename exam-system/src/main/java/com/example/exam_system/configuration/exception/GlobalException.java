@@ -15,7 +15,8 @@ public class GlobalException {
 
     @ExceptionHandler(value = Exception.class)
     public ResponseEntity<APIResponse> exception(Exception e) {
-        log.error("Lỗi Exception");
+        log.error("Bắt lỗi Controller Advice " + e.getMessage());
+        e.printStackTrace();
         ErrorCode error = ErrorCode.SYSTEM_ERROR;
         APIResponse response = APIResponse.builder()
                 .code(error.getCode())
@@ -40,9 +41,7 @@ public class GlobalException {
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
     public ResponseEntity<APIResponse> methodArgument(MethodArgumentNotValidException exception) {
         String keyException = exception.getFieldError().getDefaultMessage();
-
         ErrorCode errorCode = ErrorCode.valueOf(keyException);
-
         APIResponse response = APIResponse.builder()
                 .code(errorCode.getCode())
                 .message(errorCode.getMessage())

@@ -1,8 +1,8 @@
 package com.example.exam_system.features.exam_attempt.pattern.impl;
 import com.example.exam_system.common.rules.JLPTRules;
 import com.example.exam_system.features.exam_attempt.dto.response.ScoreFailResponse;
-import com.example.exam_system.common.enums.ATTEMPTSTATUS;
-import com.example.exam_system.common.enums.EXAMTYPE;
+import com.example.exam_system.common.enums.AttemptStatus;
+import com.example.exam_system.common.enums.ExamType;
 import com.example.exam_system.configuration.exception.AppException;
 import com.example.exam_system.configuration.exception.ErrorCode;
 import com.example.exam_system.features.account.entity.User;
@@ -48,7 +48,7 @@ public class JLPTPattern implements ExamStrategy {
 
     @Override
     public String examType() {
-        return EXAMTYPE.JLPT.name();
+        return ExamType.JLPT.name();
     }
 
     @Override
@@ -66,7 +66,7 @@ public class JLPTPattern implements ExamStrategy {
         ExamAttempt attempt = ExamAttempt.builder()
                 .startTime(LocalDateTime.now())
                 .submitTime(null)
-                .status(ATTEMPTSTATUS.STARTED.name())
+                .status(AttemptStatus.STARTED.name())
                 .currentPart(getAllPart.get(0))
                 .correctAnswersCount(0L)
                 .totalScore(0.0)
@@ -199,7 +199,7 @@ public class JLPTPattern implements ExamStrategy {
                                           List<Long> partIdList, Long lastPartId) {
         Long currentPart = attempt.getCurrentPart().getId();
         if (Objects.equals(currentPart, lastPartId)) {
-            attempt.setStatus(ATTEMPTSTATUS.SUBMITTED.name());
+            attempt.setStatus(AttemptStatus.SUBMITTED.name());
             attempt.setSubmitTime(LocalDateTime.now());
             return true;
         }

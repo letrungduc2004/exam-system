@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Getter
@@ -19,6 +20,7 @@ public class AttemptDetailResponse extends ExamHistoryResponse {
     private String totalTime;
     private String totalScore;
     private String correctAnswersCount;
+    private LocalDateTime submitTime;
     private Boolean isPassed;
     private String message;
 }

@@ -1,4 +1,5 @@
 package com.example.exam_system.common.enums;
 
-public enum ORDERSTATUS {
+public enum OrderStatus {
+    PENDING, PAID, CANCELLED
 }

@@ -1,39 +1,37 @@
 package com.example.exam_system.features.exam.mapper;
 
 import com.example.exam_system.features.exam.dto.response.*;
-import com.example.exam_system.features.exam.entity.Exam;
+import com.example.exam_system.features.exam.repository.projection.ExamDetailProjection;
 import org.mapstruct.*;
 
 import java.text.DecimalFormat;
-import java.util.List;
 
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface ExamDetailMapping {
-    @Mapping(target = "publicExamId", source = "publicId")
-    @Mapping(target = "difficulty", source = "difficulty", qualifiedByName = "definedDifficulty")
-    @Mapping(target = "price", source = "price", qualifiedByName = "definedPrice")
-    @Mapping(target = "userCount", source = "userCount", qualifiedByName = "definedUserCount")
-    @Mapping(target = "parts", ignore = true)
-    @Mapping(target = "relatedExams", ignore = true)
-    @Mapping(target = "comment", ignore = true)
-    ExamDetailResponse toExamDetailResponse(Exam exam);
 
+    default ExamDetailResponse toExamDetailResponse(ExamDetailProjection projection) {
+        if (projection == null) {
+            return null;
+        }
+        ExamDetailResponse examDetail = new ExamDetailResponse();
+        examDetail.setPublicExamId(projection.getPublicExamId());
+        examDetail.setTitle(projection.getTitle());
+        examDetail.setExamType(projection.getExamType());
+        examDetail.setDuration(projection.getDuration());
+        examDetail.setLevel(projection.getLevel());
+        examDetail.setDifficulty(definedDifficulty(projection.getDifficulty()));
+        examDetail.setPrice(definedPrice(projection.getPrice(), projection.getIsActive()));
+        examDetail.setDiscription(projection.getDiscription());
+        examDetail.setStart(projection.getStart());
+        examDetail.setUserCount(definedUserCount(projection.getUserCount()));
+        examDetail.setTotalQuestion(projection.getTotalQuestion());
+        examDetail.setMaxScore(projection.getMaxScore());
+        return examDetail;
+    }
 
-    @Mapping(target = "publicExamId", source = "publicId")
-    @Mapping(target = "part", ignore = true)
-    ExamHistoryResponse toExamHistoryResponse(Exam exam);
-
-    @Mapping(target = "publicExamId", source = "publicId")
-    @Mapping(target = "difficulty", source = "difficulty", qualifiedByName = "definedDifficulty")
-    @Mapping(target = "price", source = "price", qualifiedByName = "definedPrice")
-    @Mapping(target = "userCount", source = "userCount", qualifiedByName = "definedUserCount")
-    ExamResponse toRelatedExamResponse(Exam exam);
-    List<ExamResponse> toRelatedExamResponseList(List<Exam> exams);
-
-
-    @Named("definedDifficulty")
     default String definedDifficulty(Integer difficult) {
-        if (difficult == null) return "Không xác định";
+        if (difficult == null)
+            return "Không xác định";
         if (difficult == 1) {
             return "Dễ";
         } else if (difficult == 2) {
@@ -43,8 +41,10 @@ public interface ExamDetailMapping {
         }
     }
 
-    @Named("definedPrice")
-    default String definedPrice(Double price) {
+    default String definedPrice(Double price, Boolean isActive) {
+        if (Boolean.TRUE.equals(isActive)) {
+            return "miễn phí";
+        }
         if (price == null) {
             return "N/A";
         }
@@ -58,7 +58,6 @@ public interface ExamDetailMapping {
         return formatted;
     }
 
-    @Named("definedUserCount")
     default String definedUserCount(Long number) {
         if (number == null) {
             return "N/A";

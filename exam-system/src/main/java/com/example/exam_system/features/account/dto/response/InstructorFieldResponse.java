@@ -7,10 +7,8 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class InstructorResponse {
+public class InstructorFieldResponse {
     private String fullName;
     private String avatar;
-    private String subtitle;
     private String bio;
-    private String skill;
 }

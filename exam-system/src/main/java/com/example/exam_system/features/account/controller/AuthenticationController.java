@@ -1,28 +1,20 @@
 package com.example.exam_system.features.account.controller;
 
 import com.example.exam_system.common.dto.APIResponse;
-import com.example.exam_system.features.account.dto.request.AuthenticationRequest;
-import com.example.exam_system.features.account.dto.request.IntrospectRequest;
-import com.example.exam_system.features.account.dto.request.LoginRequest;
-import com.example.exam_system.features.account.dto.response.AuthenticationResponse;
-import com.example.exam_system.features.account.dto.response.IntrospectResponse;
-import com.example.exam_system.features.account.dto.response.LoginResponse;
+import com.example.exam_system.features.account.dto.request.*;
+import com.example.exam_system.features.account.dto.response.*;
 import com.example.exam_system.features.account.service.AuthenticationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 @Slf4j
 public class AuthenticationController {
 
@@ -39,11 +31,44 @@ public class AuthenticationController {
     }
 
     @PostMapping("/register")
-    public APIResponse<AuthenticationResponse> register(@RequestBody @Valid AuthenticationRequest request) {
-        APIResponse<AuthenticationResponse> response = APIResponse.<AuthenticationResponse>builder()
+    public APIResponse<RegisterResponse> register(@RequestBody @Valid RegisterRequest request) {
+        APIResponse<RegisterResponse> response = APIResponse.<RegisterResponse>builder()
                 .code(1000)
                 .message("Create Acoount Success")
                 .data(authenticationService.register(request))
+                .build();
+        return response;
+    }
+
+    // mailService send OTP
+    @PostMapping("/send-otp")
+    public APIResponse<MailResponse> sendOTP(@RequestBody @Valid MailRequest request) {
+        APIResponse<MailResponse> response = APIResponse.<MailResponse>builder()
+                .code(1000)
+                .message("Send success")
+                .data(authenticationService.sendOtpToMail(request))
+                .build();
+        return response;
+    }
+
+    // validateOTP
+    @PostMapping("/verifier-otp")
+    public APIResponse<OTPResponse> verifiedMailAndOTP(@RequestBody @Valid OTPRequest request) {
+        APIResponse<OTPResponse> response = APIResponse.<OTPResponse>builder()
+                .code(1000)
+                .message("verified success")
+                .data(authenticationService.verifiedMailAndOTP(request))
+                .build();
+        return response;
+    }
+
+    // Change new Password
+    @PostMapping("/change-password")
+    public APIResponse<Void> changePassword(@RequestBody @Valid ChangePasswordRequest request) {
+        authenticationService.changePassword(request);
+        APIResponse<Void> response = APIResponse.<Void>builder()
+                .code(1000)
+                .message("Change password success")
                 .build();
         return response;
     }

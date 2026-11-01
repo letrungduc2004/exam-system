@@ -3,6 +3,7 @@ package com.example.exam_system.features.exam.mapper;
 import com.example.exam_system.features.exam.dto.request.ExamRequest;
 import com.example.exam_system.features.exam.dto.response.ExamResponse;
 import com.example.exam_system.features.exam.entity.Exam;
+import com.example.exam_system.features.exam.repository.projection.ExamProjection;
 import org.mapstruct.*;
 
 import java.text.DecimalFormat;
@@ -17,16 +18,25 @@ public interface ExamMapping {
     // Mapping for update
     void toUpdateExam(@MappingTarget Exam exam, ExamRequest request);
 
-    // Mapping to get
-    @Mapping(target = "publicExamId", source = "publicId")
-    @Mapping(target = "difficulty", source = "difficulty", qualifiedByName = "definedDifficulty")
-    @Mapping(target = "price", source = "price", qualifiedByName = "definedPrice")
-    @Mapping(target = "userCount", source = "userCount", qualifiedByName = "definedUserCount")
-    ExamResponse toExamResponse(Exam exam);
 
-    List<ExamResponse> toListExamResponse(List<Exam> exams);
+    default ExamResponse toExamResponse(ExamProjection projection) {
+        if (projection == null) {
+            return null;
+        }
+        ExamResponse response = new ExamResponse();
+        response.setPublicExamId(projection.getPublicExamId());
+        response.setTitle(projection.getTitle());
+        response.setExamType(projection.getExamType());
+        response.setDuration(projection.getDuration());
+        response.setLevel(projection.getLevel());
+        response.setDifficulty(definedDifficult(projection.getDifficulty()));
+        response.setPrice(definedPrice(projection.getPrice(), projection.getIsActive()));
+        response.setDiscription(projection.getDiscription());
+        response.setStart(projection.getStart());
+        response.setUserCount(definedUserCount(projection.getUserCount()));
+        return response;
+    }
 
-    @Named("definedDifficulty")
     default String definedDifficult(Integer difficult) {
         if (difficult == 1) {
             return "Dễ";
@@ -37,8 +47,11 @@ public interface ExamMapping {
         }
     }
 
-    @Named("definedPrice")
-    default String definedPrice(Double price) {
+
+    default String definedPrice(Double price, Boolean isActive) {
+        if (Boolean.TRUE.equals(isActive)) {
+            return "miễn phí";
+        }
         if (price == null) {
             return "N/A";
         }
@@ -52,7 +65,6 @@ public interface ExamMapping {
         return formatted;
     }
 
-    @Named("definedUserCount")
     default String definedUserCount(Long number) {
         if (number == null) {
             return "N/A";
