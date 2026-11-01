@@ -2,6 +2,9 @@ package com.example.exam_system.features.course.entity;
 
 import com.example.exam_system.features.account.entity.Instructor;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import java.util.UUID;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +25,10 @@ public class Course {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
+
+    @Column(name = "public_id", unique = true, updatable = false, nullable = false)
+    @JdbcTypeCode(SqlTypes.UUID)
+    UUID publicId;
 
     @Column(nullable = false, unique = true)
     String title;
@@ -56,4 +63,11 @@ public class Course {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "instructor_id")
     Instructor instructor;
+
+    @PrePersist
+    public void prePersist() {
+        if (this.publicId == null) {
+            this.publicId = UUID.randomUUID();
+        }
+    }
 }

@@ -6,11 +6,12 @@ import lombok.*;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.UUID;
 
 @Getter
 @Setter
 public class CourseResponse {
-    private Long id;
+    private UUID publicCourseId;
     private String title;
     private String type;
     private String img;
@@ -24,8 +25,8 @@ public class CourseResponse {
     // teacher
     private String teacherName;
 
-    public CourseResponse(Long id, String title, String type, String img, Date start, String schedule, String timeSlot, Long size, Double price,Double evaluate, Long userCount, String teacherName) {
-        this.id = id;
+    public CourseResponse(UUID publicCourseId, String title, String type, String img, Date start, String schedule, String timeSlot, Long size, Double price,Double evaluate, Long userCount, String teacherName) {
+        this.publicCourseId = publicCourseId;
         this.title = title;
         this.type = type;
         this.img = img;

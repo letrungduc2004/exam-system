@@ -29,6 +29,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -69,7 +70,7 @@ public class CourseService {
         String imgURL = cloudinaryFunction.uploadImage(courseImg);
         try {
             Course course = courseMapping.toCourse(request);
-            Instructor instructor = userService.existingInstructor(request.getInstructorId());
+            Instructor instructor = userService.existingInstructor(request.getPublicInstructorId());
             course.setInstructor(instructor);
             course.setImg(imgURL);
             courseRepository.save(course);
@@ -98,9 +99,10 @@ public class CourseService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public CourseDetailResponse getCourseDetail(Long courseId) {
-        CourseDetailResponse course =  courseRepository.findCourseDetail(courseId)
+    public CourseDetailResponse getCourseDetail(UUID publicCourseId) {
+        CourseDetailResponse course =  courseRepository.findCourseDetail(publicCourseId)
                 .orElseThrow(() -> new AppException(ErrorCode.COURSES_NOT_FOUND));
+        Long courseId = course.getId();
 
         List<SyllabusResponse> syllabus = syllabusRepository.findSyllabusByCourseId(courseId);
         List<CommentResponse> comment = commentRepository.findCommentByCourseId(courseId);

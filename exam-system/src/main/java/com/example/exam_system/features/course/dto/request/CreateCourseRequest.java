@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -21,7 +22,7 @@ public class CreateCourseRequest {
     private Long size; // sĩ số
     private Double price;
 
-    private long instructorId;
+    private UUID publicInstructorId;
 
     private List<CreateSyllabusRequest> syllabus;
     private List<CreateCourseBatches> batches;

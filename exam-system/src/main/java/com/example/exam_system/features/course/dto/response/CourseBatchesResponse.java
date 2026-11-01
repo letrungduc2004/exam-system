@@ -5,19 +5,20 @@ import lombok.*;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.UUID;
 
 @Getter
 @Setter
 public class CourseBatchesResponse {
-    private Long batchesId;
+    private UUID publicBatchesId;
     private String batchesTitle; // Lớp N3 - K15
     private String start; // khai giảng 20/09
     private String schedule; // Tối 3,5,7 - (19:30 - 21:30)
     private Long maxSize;
     private Long currentSize;
 
-    public CourseBatchesResponse(Long batchesId, String batchesTitle, Date start, String schedule, Long maxSize, Long currentSize) {
-        this.batchesId = batchesId;
+    public CourseBatchesResponse(UUID publicBatchesId, String batchesTitle, Date start, String schedule, Long maxSize, Long currentSize) {
+        this.publicBatchesId = publicBatchesId;
         this.batchesTitle = batchesTitle;
         this.start = formatDate(start);
         this.schedule = schedule;

@@ -1,6 +1,9 @@
 package com.example.exam_system.features.account.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import java.util.UUID;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -17,6 +20,10 @@ public class Instructor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
 
+    @Column(name = "public_id", unique = true, updatable = false, nullable = false)
+    @JdbcTypeCode(SqlTypes.UUID)
+    UUID publicId;
+
     @Column(name = "full_name", nullable = false)
     String fullName;
 
@@ -31,4 +38,11 @@ public class Instructor {
 
     @Column(nullable = false)
     String skill;
+
+    @PrePersist
+    public void prePersist() {
+        if (this.publicId == null) {
+            this.publicId = UUID.randomUUID();
+        }
+    }
 }

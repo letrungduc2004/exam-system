@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -11,7 +13,7 @@ import lombok.*;
 @Builder
 public class CreateSaleFieldCourseRequest {
     @NotNull(message = "COURSES_EMPTY")
-    private Long coursesId;
+    private UUID publicCourseId;
 
     @NotEmpty(message = "USERNAME_EMPTY")
     private String userName; // Tên người đăng kí khóa học

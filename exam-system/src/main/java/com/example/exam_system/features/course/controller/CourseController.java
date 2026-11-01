@@ -12,6 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -38,12 +39,12 @@ public class CourseController {
         return response;
     }
 
-    @GetMapping("/courses-detail/{courseId}")
-    public APIResponse<CourseDetailResponse> getCourseDetail(@PathVariable(name = "courseId") Long courseId) {
+    @GetMapping("/courses-detail/{publicCourseId}")
+    public APIResponse<CourseDetailResponse> getCourseDetail(@PathVariable(name = "publicCourseId") UUID publicCourseId) {
         APIResponse<CourseDetailResponse> response = APIResponse.<CourseDetailResponse>builder()
                 .code(1000)
                 .message("chi tiết khóa học")
-                .data(courseService.getCourseDetail(courseId))
+                .data(courseService.getCourseDetail(publicCourseId))
                 .build();
         return response;
     }

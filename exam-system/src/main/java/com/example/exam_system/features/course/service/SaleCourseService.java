@@ -31,7 +31,7 @@ public class SaleCourseService {
         try {
             SaleCourses mapping = saleCourseMapping.toSaleCourses(request);
 
-            Course course = courseRepository.findById(request.getIdCourses()).orElseThrow(()
+            Course course = courseRepository.findByPublicId(request.getPublicCourseId()).orElseThrow(()
                     -> new AppException(ErrorCode.COURSES_NOT_FOUND));
             mapping.setCourse(course);
             saleCourseRepository.save(mapping);

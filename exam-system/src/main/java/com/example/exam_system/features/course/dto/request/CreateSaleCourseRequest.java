@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,7 +23,7 @@ public class CreateSaleCourseRequest {
     private String timeSale;
 
     @NotNull(message = "COURSES_EMPTY")
-    private Long idCourses;
+    private UUID publicCourseId;
 
     private String description;
 }

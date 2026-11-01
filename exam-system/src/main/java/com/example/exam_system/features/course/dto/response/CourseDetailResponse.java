@@ -8,12 +8,17 @@ import lombok.Setter;
 
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
 public class CourseDetailResponse {
     // courses
+    private UUID publicCourseId;
+
+    @JsonIgnore
     private Long id;
+
     private String title;
     private String type;
     private String img;
@@ -33,8 +38,9 @@ public class CourseDetailResponse {
     @JsonIgnore
     private Long instructorId;
 
-    public CourseDetailResponse(Long id, String title, String type, String img, String schedule, String timeSlot, Long size, Double price, Long instructorId) {
+    public CourseDetailResponse(Long id, UUID publicCourseId, String title, String type, String img, String schedule, String timeSlot, Long size, Double price, Long instructorId) {
         this.id = id;
+        this.publicCourseId = publicCourseId;
         this.title = title;
         this.type = type;
         this.img = img;

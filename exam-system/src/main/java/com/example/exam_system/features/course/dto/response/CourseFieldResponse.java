@@ -6,11 +6,12 @@ import lombok.Setter;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.UUID;
 
 @Getter
 @Setter
 public class CourseFieldResponse {
-    private Long id;
+    private UUID publicCourseId;
     private String title;
     private String type;
     private String price;
@@ -19,8 +20,8 @@ public class CourseFieldResponse {
     // teacher
     private String teacherName;
     private String skill;
-    public CourseFieldResponse(Long id, String title, String type,  Double price, Double evaluate, Long userCount, String teacherName, String skill) {
-        this.id = id;
+    public CourseFieldResponse(UUID publicCourseId, String title, String type,  Double price, Double evaluate, Long userCount, String teacherName, String skill) {
+        this.publicCourseId = publicCourseId;
         this.title = title;
         this.type = type;
         this.price = definedPrice(price);
