@@ -12,14 +12,14 @@ import java.util.UUID;
 public class CardItemResponse {
     private UUID publicCardItemId;
     private String word;
-    private String sinoVietnamese; // âm hán việt
+    private String hiragana; // âm hán việt
     private String meaning; // nghĩa tiếng việt
     private String type; // danh, động, tính từ
 
-    public CardItemResponse(UUID publicCardItemId, String word, String sinoVietnamese, String meaning, String type) {
+    public CardItemResponse(UUID publicCardItemId, String word, String hiragana, String meaning, String type) {
         this.publicCardItemId = publicCardItemId;
         this.word = word;
-        this.sinoVietnamese = sinoVietnamese;
+        this.hiragana = hiragana;
         this.meaning = meaning;
         this.type = type;
     }

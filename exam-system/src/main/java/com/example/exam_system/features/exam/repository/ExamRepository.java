@@ -1,5 +1,7 @@
 package com.example.exam_system.features.exam.repository;
 
+import com.example.exam_system.features.exam.dto.response.AdminExamDetailResponse;
+import com.example.exam_system.features.exam.dto.response.AdminExamResponse;
 import com.example.exam_system.features.exam.dto.response.ExamFieldResponse;
 import com.example.exam_system.features.exam.dto.response.ExamHistoryResponse;
 import com.example.exam_system.features.exam.entity.Exam;
@@ -71,6 +73,14 @@ public interface ExamRepository extends JpaRepository<Exam, Long> {
 
     boolean existsByTitle(String title);
 
+    // ADMIN: Cập nhật bài thi -> kiểm tra trùng tên với bài thi khác
+    boolean existsByTitleAndIdNot(String title, Long id);
+
+    // ADMIN: Bài thi đã có lượt làm -> không cho xóa phần thi, câu hỏi
+    @Query("select case when count(a) > 0 then true else false end " +
+            "from ExamAttempt a where a.exam.id = :examId")
+    boolean existsAttemptByExamId(@Param("examId") Long examId);
+
     // Mục đích của câu Query: không phải là lấy thông tin chi tiết của Order,
     // mà trả lời câu hỏi dạng True/False: "User này đã có bất kỳ một order nào hợp lệ cho bài thi này chưa?".
     // Vậy nên sử dụng
@@ -91,4 +101,21 @@ public interface ExamRepository extends JpaRepository<Exam, Long> {
             "(CASE WHEN EXISTS (SELECT 1 FROM Order o WHERE o.exam = e AND o.user.id = :userId AND o.status = 'PAID' AND o.isActive = true) THEN true ELSE false END) as isActive FROM Exam e " +
             "WHERE e.publicId <> :publicExamId ORDER BY function('RAND')")
     List<ExamProjection> getRandomRelatedExams(@Param("userId") UUID userId, @Param("publicExamId") UUID publicExamId, Pageable pageable);
+
+// ADMIN
+    // Danh sách bài thi: đếm số phần thi, số câu hỏi bằng subquery để không bị nhân dòng khi phân trang
+    @Query(value = "select new com.example.exam_system.features.exam.dto.response.AdminExamResponse(" +
+            "e.publicId, e.title, e.examType, e.level, e.duration, e.maxScore, " +
+            "(select count(ep.id) from ExamPart ep where ep.exam = e), " +
+            "(select count(q.id) from Question q where q.examPart.exam = e)) " +
+            "from Exam e",
+            countQuery = "select count(e) from Exam e")
+    Page<AdminExamResponse> getExamForAdmin(Pageable pageable);
+
+    // Thông tin chung của bài thi (màn hình cập nhật)
+    @Query("select new com.example.exam_system.features.exam.dto.response.AdminExamDetailResponse(" +
+            "e.publicId, e.title, e.examType, e.level, e.difficulty, e.price, e.discription) " +
+            "from Exam e " +
+            "where e.publicId = :publicExamId")
+    Optional<AdminExamDetailResponse> getExamDetailForAdmin(@Param("publicExamId") UUID publicExamId);
 }

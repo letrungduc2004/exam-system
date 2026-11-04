@@ -137,7 +137,8 @@ public class JLPTPattern implements ExamStrategy {
         // Tính điểm từng Part
         GradingResultResponse calculate = calculateScore(attempt);
         Long totalCountAnswer = attempt.getCorrectAnswersCount() + calculate.getCountQuesCorrect();
-        Double totalScore = attempt.getTotalScore() + calculate.getScore();
+        // Tổng điểm chặn tối đa 180
+        Double totalScore = Math.min(attempt.getTotalScore() + calculate.getScore(), 180.0);
 
         boolean lastPart = nextCurrentPart(attempt, partIdList, lastPartId);
 
@@ -188,6 +189,8 @@ public class JLPTPattern implements ExamStrategy {
                 countQuesCorrect++;
             }
         }
+        // Trọng số FE làm tròn 2 chữ số => làm tròn điểm phần thi về số nguyên trước khi xét điểm liệt
+        score = Math.round(score);
 
         return GradingResultResponse.builder()
                 .countQuesCorrect(countQuesCorrect)

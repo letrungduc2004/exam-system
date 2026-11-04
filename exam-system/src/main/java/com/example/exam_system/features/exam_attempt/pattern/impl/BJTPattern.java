@@ -151,6 +151,9 @@ public class BJTPattern implements ExamStrategy {
                 countQuesCorrect++;
             }
         }
+        // Trọng số FE làm tròn 2 chữ số => làm tròn điểm về số nguyên, chặn tối đa 800
+        // (tránh điểm lẻ rơi vào khe giữa các khoảng BJTRules)
+        score = Math.min(Math.round(score), 800);
 
         // Xử lý quy đổi level: toàn bộ list<BJTRules>
         List<ScoreRangeResponse> getScoring = BJTRules.getScoring();

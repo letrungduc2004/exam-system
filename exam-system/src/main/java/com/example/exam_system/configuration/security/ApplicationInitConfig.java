@@ -31,6 +31,7 @@ public class ApplicationInitConfig implements ApplicationRunner {
                     .email("admin@gmail.com")
                     .password(passwordEncoder.encode("admin123"))
                     .roles(new HashSet<>(role))
+                    .status(true)
                     .build();
             userRepository.save(user);
         }

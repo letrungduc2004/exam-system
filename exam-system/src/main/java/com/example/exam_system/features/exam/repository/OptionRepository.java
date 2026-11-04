@@ -1,10 +1,12 @@
 package com.example.exam_system.features.exam.repository;
 
+import com.example.exam_system.features.exam.dto.response.AdminOptionResponse;
 import com.example.exam_system.features.exam.dto.response.OptionFieldResponse;
 import com.example.exam_system.features.exam.dto.response.OptionHistoryResponse;
 import com.example.exam_system.features.exam.entity.Option;
 import com.example.exam_system.features.exam.repository.projection.QuestionProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -46,4 +48,20 @@ public interface OptionRepository extends JpaRepository<Option, Long> {
             "from Option o " +
             "where o.question.id in :questionId")
     List<OptionHistoryResponse> getOptionForHistory(@Param("questionId") List<Long> questionId);
+
+    // ADMIN: Lấy các đáp án theo danh sách questionId
+    @Query("select new com.example.exam_system.features.exam.dto.response.AdminOptionResponse(o.id, o.content, o.isCorrect, o.question.id) " +
+            "from Option o " +
+            "where o.question.id in :questionId " +
+            "order by o.id asc ")
+    List<AdminOptionResponse> getOptionForAdmin(@Param("questionId") List<Long> questionId);
+
+    // ADMIN: Load toàn bộ đáp án của bài thi để cập nhật
+    @Query("select o from Option o where o.question.examPart.exam.id = :examId")
+    List<Option> findAllByExamId(@Param("examId") Long examId);
+
+    // ADMIN: Xóa đáp án của các câu hỏi bị xóa
+    @Modifying(flushAutomatically = true)
+    @Query("delete from Option o where o.question.id in :questionIds")
+    int deleteByQuestionIds(@Param("questionIds") List<Long> questionIds);
 }

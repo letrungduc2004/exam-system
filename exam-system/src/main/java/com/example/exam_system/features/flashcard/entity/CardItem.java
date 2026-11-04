@@ -20,14 +20,14 @@ public class CardItem {
     @JdbcTypeCode(SqlTypes.UUID)
     private UUID publicId;
 
-    private String word;
+    private String word; // 水
 
-    @Column(name = "sino_vietnamese")
-    private String sinoVietnamese; // âm hán việt
+    @Column(name = "hiragana")
+    private String hiragana; // みず
 
-    private String meaning; // nghĩa tiếng việt
+    private String meaning; // Nước
 
-    private String type; // danh, động, tính từ
+    private String type; // danh từ
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "card_set_id")

@@ -8,6 +8,8 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public interface BatchesRepository extends JpaRepository<CourseBatches, Long> {
@@ -16,4 +18,6 @@ public interface BatchesRepository extends JpaRepository<CourseBatches, Long> {
             "from CourseBatches c " +
             "where c.course.id =:courseId")
     List<CourseBatchesResponse> findBatchesByCourseId(Long courseId);
+
+    Optional<CourseBatches> findByPublicIdAndCourseActiveTrue(UUID publicId);
 }

@@ -10,6 +10,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.jwt.JwtValidationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 //import tools.jackson.databind.ObjectMapper;
 
@@ -23,7 +25,7 @@ public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint 
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException authException) throws IOException, ServletException {
         ErrorCode code = ErrorCode.UNAUTHORIZED;
-        log.warn("Token đã hết hạn - Lỗi 401");
+        log.warn("Token hết hạn - Lỗi 401");
         APIResponse apiResponse = APIResponse.builder()
                 .code(code.getCode())
                 .message(code.getMessage())

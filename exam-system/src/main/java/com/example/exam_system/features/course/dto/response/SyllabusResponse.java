@@ -2,6 +2,8 @@ package com.example.exam_system.features.course.dto.response;
 
 import lombok.*;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -9,7 +11,8 @@ import lombok.*;
 @Builder
 public class SyllabusResponse {
     // Syllabus
-    private String stageLabel;
-    private String syllabusTitle;
-    private String content;
+    private UUID publicSyllabusId;
+    private String stageLabel; // Chặng 1, 2, 3
+    private String syllabusTitle; // Nội dung chặng
+    private String content; // Nội dung bài học theo chặng
 }

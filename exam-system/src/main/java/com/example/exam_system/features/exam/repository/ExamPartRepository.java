@@ -1,5 +1,6 @@
 package com.example.exam_system.features.exam.repository;
 
+import com.example.exam_system.features.exam.dto.response.AdminPartResponse;
 import com.example.exam_system.features.exam.dto.response.PartFieldResponse;
 import com.example.exam_system.features.exam.dto.response.PartDetailResponse;
 import com.example.exam_system.features.exam.dto.response.PartHistoryResponse;
@@ -35,4 +36,11 @@ public interface ExamPartRepository extends JpaRepository<ExamPart, Long> {
             "from ExamPart ep " +
             "where ep.exam.publicId =:publicExamId ")
     List<PartHistoryResponse> getPartHistory(@Param("publicExamId") UUID publicExamId);
+
+    // ADMIN: Lấy các phần thi theo thứ tự
+    @Query("select new com.example.exam_system.features.exam.dto.response.AdminPartResponse(ep.id, ep.name, ep.duration) " +
+            "from ExamPart ep " +
+            "where ep.exam.publicId = :publicExamId " +
+            "order by ep.orderIndex asc, ep.id asc")
+    List<AdminPartResponse> getPartForAdmin(@Param("publicExamId") UUID publicExamId);
 }

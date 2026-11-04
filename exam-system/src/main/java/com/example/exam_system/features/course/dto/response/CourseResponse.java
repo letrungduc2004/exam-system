@@ -12,18 +12,18 @@ import java.util.UUID;
 @Setter
 public class CourseResponse {
     private UUID publicCourseId;
-    private String title;
-    private String type;
-    private String img;
-    private String start;
-    private String schedule;
-    private String timeSlot;
-    private Long size;
-    private String price;
+    private String title; // Tên khóa học
+    private String type; // loại
+    private String img; // hình minh họa
+    private String start; // khai giảng
+    private String schedule; // lịch học
+    private String timeSlot; // Thời gian
+    private Long size; // sĩ số
+    private String price; // giá
     private Double evaluate;
     private String userCount;
     // teacher
-    private String teacherName;
+    private String teacherName; // giáo viên
 
     public CourseResponse(UUID publicCourseId, String title, String type, String img, Date start, String schedule, String timeSlot, Long size, Double price,Double evaluate, Long userCount, String teacherName) {
         this.publicCourseId = publicCourseId;

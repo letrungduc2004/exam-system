@@ -64,6 +64,10 @@ public class Course {
     @JoinColumn(name = "instructor_id")
     Instructor instructor;
 
+    @Column(name = "active", nullable = false, columnDefinition = "BIT(1) DEFAULT 1")
+    @Builder.Default
+    Boolean active = true; // false: đã xóa mềm
+
     @PrePersist
     public void prePersist() {
         if (this.publicId == null) {

@@ -17,7 +17,8 @@ public class CustomJwtDecoder implements JwtDecoder {
 
     private final NimbusJwtDecoder nimbusJwtDecoder;
 
-    public CustomJwtDecoder(@Value("${jwt.sign-key}")String SIGN_KEY, CustomJwtBlackListToken customJwtBlackListToken) {
+    public CustomJwtDecoder(@Value("${jwt.sign-key}")String SIGN_KEY, CustomJwtBlackListToken customJwtBlackListToken,
+                            CustomJwtUserStatusValidator customJwtUserStatusValidator) {
         SecretKeySpec spec = new SecretKeySpec(SIGN_KEY.getBytes(), "HS256");
         NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder
                 .withSecretKey(spec)
@@ -30,7 +31,8 @@ public class CustomJwtDecoder implements JwtDecoder {
         OAuth2TokenValidator<Jwt> jwtRules = new DelegatingOAuth2TokenValidator<>(
                 timestamp, // verifier time
                 issuer, // verifier người cấp
-                customJwtBlackListToken // verifier black list
+                customJwtBlackListToken, // verifier black list
+                customJwtUserStatusValidator // verifier tài khoản bị khóa
         );
         jwtDecoder.setJwtValidator(jwtRules);
         this.nimbusJwtDecoder = jwtDecoder;

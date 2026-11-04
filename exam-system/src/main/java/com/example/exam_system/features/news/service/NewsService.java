@@ -42,8 +42,8 @@ public class NewsService {
     private final NewsMapping newsMapping;
     private final UserService userService;
 
-    public Page<NewsResponse> getNews(String type, Pageable pageable) {
-        Page<NewsResponse> news = newsRepository.getNews(type, pageable);
+    public Page<NewsResponse> getNews(String type, String title, Pageable pageable) {
+        Page<NewsResponse> news = newsRepository.getNews(type, title, pageable);
         return new PageImpl<>(news.getContent(), news.getPageable(), news.getTotalElements());
     }
 
@@ -67,15 +67,28 @@ public class NewsService {
         return response;
     }
 
+    public NewsInformationResponse getNewsInformation(UUID publicNewsId) {
+        NewsInformationResponse response = newsRepository.getNewsInformation(publicNewsId)
+                .orElseThrow(() -> new AppException(ErrorCode.NEWS_NOT_FOUND));
+
+        List<NewsInformationDetailResponse> detail = newsDetailRepository.getNewsInformationDetail(response.getId());
+        response.setDetail(detail);
+        return response;
+    }
+
 
     @Transactional(rollbackFor = Exception.class)
-    public void createNews(CreateNewsRequest request) {
-        //String imgUpload = cloudinaryFunction.uploadImage(img);
+    public void createNews(MultipartFile img, CreateNewsRequest request) {
+        if (img == null || img.isEmpty()) {
+            throw new AppException(ErrorCode.NEWS_IMAGE_EMPTY);
+        }
         News news = newsMapping.toNews(request);
 
         Instructor instructor = userService.existingInstructor(request.getPublicInstructorId());
 
-        //news.setImage(imgUpload);
+        // Upload ảnh sau khi đã kiểm tra instructor để tránh upload ảnh thừa
+        String imgUpload = cloudinaryFunction.uploadImage(img);
+        news.setImage(imgUpload);
         news.setInstructor(instructor);
 
         //List<NewsDetail> newsDetail = new ArrayList<>();

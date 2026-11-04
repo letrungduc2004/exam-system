@@ -18,7 +18,6 @@ public class UpdateNewsRequest {
     private String subTitle; // Tóm tắt nội dung
     private Date date; // 2026/04/03
     private String readTime; // Thời gian đọc: 5 phút
-    private Long views; //  "6.9k"
     private Boolean isHero;
     private Boolean isTrending;
     private Boolean isPopular;

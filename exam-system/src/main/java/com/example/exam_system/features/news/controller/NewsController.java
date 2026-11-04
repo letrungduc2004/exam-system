@@ -5,15 +5,18 @@ import com.example.exam_system.features.news.dto.request.CreateNewsCommentReques
 import com.example.exam_system.features.news.dto.request.CreateNewsRequest;
 import com.example.exam_system.features.news.dto.request.UpdateNewsRequest;
 import com.example.exam_system.features.news.dto.response.NewsDetailResponse;
+import com.example.exam_system.features.news.dto.response.NewsInformationResponse;
 import com.example.exam_system.features.news.dto.response.NewsResponse;
 import com.example.exam_system.features.news.service.NewsService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 //import tools.jackson.databind.ObjectMapper;
@@ -29,11 +32,12 @@ public class NewsController {
 
     @GetMapping("/news")
     public APIResponse<Page<NewsResponse>> getNews(@RequestParam(required = false) String type,
+                                                   @RequestParam(required = false) String title,
                                                    Pageable pageable) {
         APIResponse<Page<NewsResponse>> response = APIResponse.<Page<NewsResponse>>builder()
                 .code(1000)
                 .message("Danh sách các news")
-                .data(newsService.getNews(type, pageable))
+                .data(newsService.getNews(type,title, pageable))
                 .build();
         return response;
     }
@@ -48,10 +52,22 @@ public class NewsController {
         return response;
     }
 
+    @GetMapping("/news/{publicNewsId}")
+    public APIResponse<NewsInformationResponse> getNewsInformation(@PathVariable(name = "publicNewsId") UUID publicNewsId) {
+        APIResponse<NewsInformationResponse> response = APIResponse.<NewsInformationResponse>builder()
+                .code(1000)
+                .message("Thông tin chi tiết news")
+                .data(newsService.getNewsInformation(publicNewsId))
+                .build();
+        return response;
+    }
 
-    @PostMapping("/news")
-    public APIResponse<Void> createNews(@RequestBody CreateNewsRequest request) {
-        newsService.createNews(request);
+
+    @PostMapping(value = "/news", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public APIResponse<Void> createNews(
+            @RequestPart(name = "img", required = false) MultipartFile img,
+            @RequestPart(name = "information") @Valid CreateNewsRequest request) {
+        newsService.createNews(img, request);
         APIResponse<Void> response = APIResponse.<Void>builder()
                 .code(1000)
                 .message("Đã tạo news thành công")

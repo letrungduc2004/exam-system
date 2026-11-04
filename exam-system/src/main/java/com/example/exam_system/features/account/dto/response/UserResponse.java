@@ -17,4 +17,5 @@ public class UserResponse {
     private String fullName;
     private String email;
     private Date createdAt;
+    private boolean status;
 }

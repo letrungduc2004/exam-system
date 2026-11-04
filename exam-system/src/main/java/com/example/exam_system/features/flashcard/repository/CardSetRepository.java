@@ -1,7 +1,10 @@
 package com.example.exam_system.features.flashcard.repository;
 
+import com.example.exam_system.features.flashcard.dto.response.CardSetInfoResponse;
 import com.example.exam_system.features.flashcard.dto.response.CardSetResponse;
 import com.example.exam_system.features.flashcard.entity.CardSet;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -44,6 +47,19 @@ public interface CardSetRepository extends JpaRepository<CardSet, Long> {
             "(c.publicId, c.name, c.level, c.type, c.description) from CardSet c " +
             "where c.type = 'he_thong'")
     List<CardSetResponse> getCardSetNotToken();
+
+
+    // Lấy thông tin CardSet hệ thống kèm số thẻ bên trong
+    @Query(value = "select new com.example.exam_system.features.flashcard.dto.response.CardSetInfoResponse " +
+            "(c.publicId, c.name, c.level, c.type, c.description, " +
+            "(select count(i) from CardItem i where i.cardSet.id = c.id)) from CardSet c " +
+            "where c.type = 'he_thong'",
+            countQuery = "select count(c) from CardSet c where c.type = 'he_thong'")
+    Page<CardSetInfoResponse> getCardSetInfo(Pageable pageable);
+
+
+    // Lấy CardSet theo publicId và type (dùng để chỉ lấy bộ thẻ hệ thống)
+    Optional<CardSet> findByPublicIdAndType(UUID publicId, String type);
 
 
     // Kiểm tra nếu người dùng cố tình làm không phải do mình tạo hay hệ thống thì báo lỗi

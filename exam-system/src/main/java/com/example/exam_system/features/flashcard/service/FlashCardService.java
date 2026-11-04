@@ -3,22 +3,28 @@ package com.example.exam_system.features.flashcard.service;
 import com.example.exam_system.configuration.exception.AppException;
 import com.example.exam_system.configuration.exception.ErrorCode;
 import com.example.exam_system.features.account.entity.User;
+import com.example.exam_system.features.account.service.AuthenticationService;
 import com.example.exam_system.features.account.service.UserService;
-import com.example.exam_system.features.flashcard.dto.request.CreateCardTestRequest;
+import com.example.exam_system.features.flashcard.dto.request.CardItemRequest;
 import com.example.exam_system.features.flashcard.dto.request.CreateCardItemRequest;
 import com.example.exam_system.features.flashcard.dto.request.CreateCardSetRequest;
+import com.example.exam_system.features.flashcard.dto.request.UpdateCardSetRequest;
 import com.example.exam_system.features.flashcard.dto.response.CardItemResponse;
+import com.example.exam_system.features.flashcard.dto.response.CardItemDetailResponse;
+import com.example.exam_system.features.flashcard.dto.response.CardSetDetailResponse;
+import com.example.exam_system.features.flashcard.dto.response.CardSetInfoResponse;
 import com.example.exam_system.features.flashcard.dto.response.CardSetResponse;
 import com.example.exam_system.features.flashcard.entity.CardItem;
 import com.example.exam_system.features.flashcard.entity.CardSet;
-import com.example.exam_system.features.flashcard.entity.CardTest;
 import com.example.exam_system.features.flashcard.mapper.CardItemMapping;
 import com.example.exam_system.features.flashcard.mapper.CardSetMapping;
-import com.example.exam_system.features.flashcard.mapper.CardTestMapping;
 import com.example.exam_system.features.flashcard.repository.CardSetRepository;
 import com.example.exam_system.features.flashcard.repository.CardItemRepository;
-import com.example.exam_system.features.flashcard.repository.CardTestRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,20 +33,19 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class FlashCardService {
+    private static final int MAX_CARD_SET_PAGE_SIZE = 15;
+
     private final CardSetRepository cardSetRepository;
     private final CardItemRepository cardItemRepository;
-    private final CardTestRepository cardTestRepository;
     private final UserService userService;
+    private final AuthenticationService authenticationService;
     private final CardSetMapping cardSetMapping;
     private final CardItemMapping cardItemMapping;
-    private final CardTestMapping cardTestMapping;
 
     @Transactional(rollbackFor = Exception.class)
     public void createCard(CreateCardSetRequest request) {
@@ -49,12 +54,14 @@ public class FlashCardService {
                 || authentication instanceof AnonymousAuthenticationToken) {
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
-
-        String userName = authentication.getName();
-        User user = userService.findByUserName(userName);
+        User user = userService.findByUserName(authentication.getName());
         CardSet cardSet = cardSetMapping.toCardSet(request);
         cardSet.setUser(user);
-        if (userName != null && userName.equals("admin")) {
+
+        boolean isAdmin = authenticationService.getRole(user)
+                .stream()
+                .anyMatch(role -> role.contains("ADMIN"));
+        if (isAdmin) {
             cardSet.setType("he_thong");
         } else {
             cardSet.setType("ca_nhan");
@@ -108,38 +115,160 @@ public class FlashCardService {
         List<CardItemResponse> item = cardItemRepository.getCardItem(cardSet.getId());
         return item;
     }
+    // Lấy thông tin CardSet hệ thống (type = "he_thong") kèm số thẻ bên trong
+    // Chỉ khi đăng nhập mới được xem, mỗi trang tối đa 15 bộ thẻ
+    public Page<CardSetInfoResponse> getCardSetInfo(Pageable pageable) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+        // Chặn client truyền size lớn hơn 15
+        if (pageable.getPageSize() > MAX_CARD_SET_PAGE_SIZE) {
+            pageable = PageRequest.of(pageable.getPageNumber(), MAX_CARD_SET_PAGE_SIZE, pageable.getSort());
+        }
+        Page<CardSetInfoResponse> cardSet = cardSetRepository.getCardSetInfo(pageable);
+        return new PageImpl<>(cardSet.getContent(), cardSet.getPageable(), cardSet.getTotalElements());
+    }
 
 
-    // Lưu card trong quá trình làm
-//    @Transactional(rollbackFor = Exception.class)
-//    public void learningCard(List<CreateCardTestRequest> request) {
-//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        if (authentication == null
-//                || authentication instanceof AnonymousAuthenticationToken) {
-//            throw new AppException(ErrorCode.UNAUTHORIZED);
-//        }
-//        String userName = authentication.getName();
-//        User user = userService.findByUserName(userName);
-//
-//
-//        List<Long> cardItemId = request.stream().map(x -> x.getCardItemId())
-//                .collect(Collectors.toList());
-//        List<CardItem> item = cardItemRepository.findAllById(cardItemId);
-//        Map<Long, CardItem> mapping = item.stream().collect(Collectors.toMap(
-//                x -> x.getId(),
-//                x -> x
-//        ));
-//
-//        List<CardTest> test = new ArrayList<>();
-//        for (CreateCardTestRequest testRequest : request) {
-//            Long id = testRequest.getCardItemId();
-//            CardTest c = CardTest.builder()
-//                    .cardItem(mapping.get(id))
-//                    .isRemember(testRequest.getIsRemember())
-//                    .user(user)
-//                    .build();
-//            test.add(c);
-//        }
-//        cardTestRepository.saveAll(test);
-//    }
+    // Lấy chi tiết CardSet hệ thống (type = "he_thong") kèm danh sách CardItem, hiển thị theo publicCardSetId
+    // Chỉ khi đăng nhập mới được xem, bộ thẻ cá nhân trả về không tìm thấy
+    public CardSetDetailResponse getCardSetDetail(UUID publicCardSetId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+        CardSet cardSet = cardSetRepository.findByPublicIdAndType(publicCardSetId, "he_thong")
+                .orElseThrow(() -> new AppException(ErrorCode.FLASHCARD_NOT_FOUND));
+        List<CardItemDetailResponse> itemList = cardItemRepository.getCardItemDetail(cardSet.getId());
+        CardSetDetailResponse detail = CardSetDetailResponse.builder()
+                .publicCardSetId(cardSet.getPublicId())
+                .name(cardSet.getName())
+                .level(cardSet.getLevel())
+                .type(cardSet.getType())
+                .description(cardSet.getDescription())
+                .itemList(itemList)
+                .build();
+        return detail;
+    }
+
+
+    // Cập nhật CardSet (name, level, description) và các CardItem đã có bên trong
+    // Chỉ cập nhật, không tạo mới hay xóa thẻ. Chỉ chủ bộ thẻ mới được cập nhật
+    @Transactional(rollbackFor = Exception.class)
+    public CardSetDetailResponse updateCardSet(UpdateCardSetRequest request) {
+        User user = getCurrentUser();
+        CardSet cardSet = getOwnedCardSet(user, request.getPublicCardSetId());
+        cardSetMapping.updateCardSet(cardSet, request);
+        cardSetRepository.save(cardSet);
+
+        if (request.getItemList() != null) {
+            List<CardItem> cardItems = new ArrayList<>();
+            for (CardItemRequest itemRequest : request.getItemList()) {
+                // Thẻ phải thuộc đúng bộ thẻ đang cập nhật
+                CardItem item = cardItemRepository.findByPublicIdAndCardSet_Id(itemRequest.getCardItemPublicId(), cardSet.getId())
+                        .orElseThrow(() -> new AppException(ErrorCode.CARD_ITEM_NOT_FOUND));
+                cardItemMapping.updateCardItem(item, itemRequest);
+                cardItems.add(item);
+            }
+            cardItemRepository.saveAll(cardItems);
+        }
+
+        List<CardItemDetailResponse> itemList = cardItemRepository.getCardItemDetail(cardSet.getId());
+        CardSetDetailResponse detail = CardSetDetailResponse.builder()
+                .publicCardSetId(cardSet.getPublicId())
+                .name(cardSet.getName())
+                .level(cardSet.getLevel())
+                .type(cardSet.getType())
+                .description(cardSet.getDescription())
+                .itemList(itemList)
+                .build();
+        return detail;
+    }
+
+
+    // Thêm 1 CardItem vào bộ thẻ, chỉ chủ bộ thẻ mới được thêm
+    @Transactional(rollbackFor = Exception.class)
+    public CardItemDetailResponse createCardItem(UUID publicCardSetId, CreateCardItemRequest request) {
+        User user = getCurrentUser();
+        CardSet cardSet = getOwnedCardSet(user, publicCardSetId);
+        CardItem item = cardItemMapping.toCardItem(request);
+        item.setCardSet(cardSet);
+        cardItemRepository.save(item);
+        return toCardItemDetail(item);
+    }
+
+
+    // Cập nhật 1 CardItem theo cardItemPublicId, chỉ chủ bộ thẻ mới được sửa
+    @Transactional(rollbackFor = Exception.class)
+    public CardItemDetailResponse updateCardItem(CardItemRequest request) {
+        User user = getCurrentUser();
+        CardItem item = getOwnedCardItem(user, request.getCardItemPublicId());
+        cardItemMapping.updateCardItem(item, request);
+        cardItemRepository.save(item);
+        return toCardItemDetail(item);
+    }
+
+
+    // Xóa 1 CardItem theo cardItemPublicId, chỉ chủ bộ thẻ mới được xóa
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteCardItem(UUID cardItemPublicId) {
+        User user = getCurrentUser();
+        CardItem item = getOwnedCardItem(user, cardItemPublicId);
+        cardItemRepository.delete(item);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteCardSet(UUID publicCardSetId) {
+        User user = getCurrentUser();
+        CardSet cardSet = getOwnedCardSet(user, publicCardSetId);
+        // Xóa các thẻ trước để không vướng khóa ngoại card_set_id
+        cardItemRepository.deleteByCardSetId(cardSet.getId());
+        cardSetRepository.delete(cardSet);
+    }
+
+
+    private User getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || authentication instanceof AnonymousAuthenticationToken) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+        return userService.findByUserName(authentication.getName());
+    }
+
+    // Lấy CardSet và kiểm tra người dùng có phải chủ bộ thẻ không
+    private CardSet getOwnedCardSet(User user, UUID publicCardSetId) {
+        if (publicCardSetId == null) {
+            throw new AppException(ErrorCode.FLASHCARD_NOT_FOUND);
+        }
+        CardSet cardSet = cardSetRepository.findByPublicId(publicCardSetId)
+                .orElseThrow(() -> new AppException(ErrorCode.FLASHCARD_NOT_FOUND));
+        Long checkCardValid = cardSetRepository.countCardSet(user.getId(), cardSet.getId());
+        if (checkCardValid > 0) {
+            throw new AppException(ErrorCode.FLASHCARD_INVALID);
+        }
+        return cardSet;
+    }
+
+    // Lấy CardItem và kiểm tra người dùng có phải chủ bộ thẻ chứa thẻ đó không
+    private CardItem getOwnedCardItem(User user, UUID cardItemPublicId) {
+        if (cardItemPublicId == null) {
+            throw new AppException(ErrorCode.CARD_ITEM_NOT_FOUND);
+        }
+        CardItem item = cardItemRepository.findByPublicId(cardItemPublicId)
+                .orElseThrow(() -> new AppException(ErrorCode.CARD_ITEM_NOT_FOUND));
+        Long checkCardValid = cardSetRepository.countCardSet(user.getId(), item.getCardSet().getId());
+        if (checkCardValid > 0) {
+            throw new AppException(ErrorCode.FLASHCARD_INVALID);
+        }
+        return item;
+    }
+
+    private CardItemDetailResponse toCardItemDetail(CardItem item) {
+        return new CardItemDetailResponse(item.getPublicId(), item.getWord(), item.getHiragana(),
+                item.getMeaning(), item.getType());
+    }
 }

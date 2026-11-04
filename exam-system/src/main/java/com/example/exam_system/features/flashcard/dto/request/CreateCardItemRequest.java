@@ -1,6 +1,7 @@
 package com.example.exam_system.features.flashcard.dto.request;
 
-import jakarta.persistence.Column;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 
 @Getter
@@ -9,8 +10,19 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class CreateCardItemRequest {
+    @NotBlank(message = "CARD_ITEM_WORD_EMPTY")
+    @Size(max = 255, message = "FLASHCARD_FIELD_TOO_LONG")
     private String word; // tên từ vựng (từ vựng ở đây có thể chữ hán, hiragana)
-    private String sinoVietnamese; // âm hán việt
+
+    @NotBlank(message = "CARD_ITEM_HIRAGANA_EMPTY")
+    @Size(max = 255, message = "FLASHCARD_FIELD_TOO_LONG")
+    private String hiragana; // cách đọc
+
+    @NotBlank(message = "CARD_ITEM_MEANING_EMPTY")
+    @Size(max = 255, message = "FLASHCARD_FIELD_TOO_LONG")
     private String meaning; // nghĩa tiếng việt
+
+    @NotBlank(message = "CARD_ITEM_TYPE_EMPTY")
+    @Size(max = 255, message = "FLASHCARD_FIELD_TOO_LONG")
     private String type; // danh, động, tính từ
 }

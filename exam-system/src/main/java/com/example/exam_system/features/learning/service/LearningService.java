@@ -1,11 +1,19 @@
 package com.example.exam_system.features.learning.service;
 
+import com.example.exam_system.configuration.exception.AppException;
+import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.features.learning.dto.request.CompoundWordRequest;
+import com.example.exam_system.features.learning.dto.request.GrammarRequest;
+import com.example.exam_system.features.learning.dto.request.KanjiRequest;
+import com.example.exam_system.features.learning.dto.request.VocabularyRequest;
 import com.example.exam_system.features.learning.dto.response.GrammarResponse;
 import com.example.exam_system.features.learning.dto.response.KanjiResponse;
 import com.example.exam_system.features.learning.dto.response.VocabularyResponse;
+import com.example.exam_system.features.learning.entity.CompoundWord;
 import com.example.exam_system.features.learning.entity.Grammar;
 import com.example.exam_system.features.learning.entity.Kanji;
 import com.example.exam_system.features.learning.entity.Vocabulary;
+import com.example.exam_system.features.learning.mapper.CompoundWordMapper;
 import com.example.exam_system.features.learning.mapper.GrammarMapper;
 import com.example.exam_system.features.learning.mapper.KanjiMapper;
 import com.example.exam_system.features.learning.mapper.VocabularyMapper;
@@ -18,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +40,7 @@ public class LearningService {
     private final GrammarMapper grammarMapper;
     private final KanjiMapper kanjiMapper;
     private final VocabularyMapper vocabularyMapper;
+    private final CompoundWordMapper compoundWordMapper;
 
     public List<GrammarResponse> getGrammar(String level) {
         List<Grammar> grammars = grammarRepository.findByLevel(level);
@@ -57,5 +67,96 @@ public class LearningService {
             responses.add(vocabularyMapper.toVocabularyResponse(vocabulary));
         }
         return responses;
+    }
+
+    // ================= GRAMMAR =================
+    @Transactional
+    public GrammarResponse createGrammar(GrammarRequest request) {
+        Grammar grammar = grammarMapper.toGrammar(request);
+        grammar = grammarRepository.save(grammar);
+        return grammarMapper.toGrammarResponse(grammar);
+    }
+
+    @Transactional
+    public GrammarResponse updateGrammar(UUID publicGrammarId, GrammarRequest request) {
+        Grammar grammar = grammarRepository.findByPublicId(publicGrammarId)
+                .orElseThrow(() -> new AppException(ErrorCode.GRAMMAR_NOT_FOUND));
+        grammarMapper.toUpdateGrammar(grammar, request);
+        grammar = grammarRepository.save(grammar);
+        return grammarMapper.toGrammarResponse(grammar);
+    }
+
+    @Transactional
+    public void deleteGrammar(UUID publicGrammarId) {
+        Grammar grammar = grammarRepository.findByPublicId(publicGrammarId)
+                .orElseThrow(() -> new AppException(ErrorCode.GRAMMAR_NOT_FOUND));
+        grammarRepository.delete(grammar);
+    }
+
+    // ================= KANJI =================
+    @Transactional
+    public KanjiResponse createKanji(KanjiRequest request) {
+        Kanji kanji = kanjiMapper.toKanji(request);
+        addCompoundWords(kanji, request.getWords());
+        kanji = kanjiRepository.save(kanji);
+        return kanjiMapper.toKanjiResponse(kanji);
+    }
+
+    @Transactional
+    public KanjiResponse updateKanji(UUID publicKanjiId, KanjiRequest request) {
+        Kanji kanji = kanjiRepository.findByPublicId(publicKanjiId)
+                .orElseThrow(() -> new AppException(ErrorCode.KANJI_NOT_FOUND));
+        kanjiMapper.toUpdateKanji(kanji, request);
+
+        // Thay toàn bộ danh sách từ ghép; orphanRemoval sẽ xóa các từ cũ
+        kanji.getWords().clear();
+        addCompoundWords(kanji, request.getWords());
+
+        kanji = kanjiRepository.save(kanji);
+        return kanjiMapper.toKanjiResponse(kanji);
+    }
+
+    @Transactional
+    public void deleteKanji(UUID publicKanjiId) {
+        Kanji kanji = kanjiRepository.findByPublicId(publicKanjiId)
+                .orElseThrow(() -> new AppException(ErrorCode.KANJI_NOT_FOUND));
+        // Xóa các từ ghép đi kèm trước (orphanRemoval), sau đó xóa kanji
+        kanji.getWords().clear();
+        kanjiRepository.delete(kanji);
+    }
+
+    private void addCompoundWords(Kanji kanji, List<CompoundWordRequest> wordRequests) {
+        if (wordRequests == null) {
+            return;
+        }
+        for (CompoundWordRequest wordRequest : wordRequests) {
+            CompoundWord word = compoundWordMapper.toCompoundWord(wordRequest);
+            word.setRootKanji(kanji);
+            kanji.getWords().add(word);
+        }
+    }
+
+    // ================= VOCABULARY =================
+    @Transactional
+    public VocabularyResponse createVocabulary(VocabularyRequest request) {
+        Vocabulary vocabulary = vocabularyMapper.toVocabulary(request);
+        vocabulary = vocabularyRepository.save(vocabulary);
+        return vocabularyMapper.toVocabularyResponse(vocabulary);
+    }
+
+    @Transactional
+    public VocabularyResponse updateVocabulary(UUID publicVocabularyId, VocabularyRequest request) {
+        Vocabulary vocabulary = vocabularyRepository.findByPublicId(publicVocabularyId)
+                .orElseThrow(() -> new AppException(ErrorCode.VOCABULARY_NOT_FOUND));
+        vocabularyMapper.toUpdateVocabulary(vocabulary, request);
+        vocabulary = vocabularyRepository.save(vocabulary);
+        return vocabularyMapper.toVocabularyResponse(vocabulary);
+    }
+
+    @Transactional
+    public void deleteVocabulary(UUID publicVocabularyId) {
+        Vocabulary vocabulary = vocabularyRepository.findByPublicId(publicVocabularyId)
+                .orElseThrow(() -> new AppException(ErrorCode.VOCABULARY_NOT_FOUND));
+        vocabularyRepository.delete(vocabulary);
     }
 }

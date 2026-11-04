@@ -38,6 +38,12 @@ public class User {
     @Column(name = "created_at")
     Date createdAt ;
 
+    // true: được phép đăng nhập, false: tài khoản bị khóa
+    // DEFAULT 1 để khi thêm cột vào bảng đã có dữ liệu, các tài khoản cũ không bị khóa
+    @Builder.Default
+    @Column(name = "status", nullable = false, columnDefinition = "BIT(1) DEFAULT 1")
+    boolean status = true;
+
     @ManyToMany
     @JoinTable(name = "user_role",
             joinColumns = @JoinColumn(name = "user_id"),

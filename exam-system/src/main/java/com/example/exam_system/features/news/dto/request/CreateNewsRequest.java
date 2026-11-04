@@ -1,5 +1,6 @@
 package com.example.exam_system.features.news.dto.request;
 
+import jakarta.validation.constraints.NotEmpty;
 import lombok.*;
 
 import java.util.Date;
@@ -26,5 +27,6 @@ public class CreateNewsRequest {
     private UUID publicInstructorId;
 
     // New Details
+    @NotEmpty(message = "NEWS_DETAIL_EMPTY")
     private List<CreateNewsDetailRequest> newDetail;
 }

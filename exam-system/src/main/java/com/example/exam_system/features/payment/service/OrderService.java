@@ -1,11 +1,16 @@
 package com.example.exam_system.features.payment.service;
 
 import com.example.exam_system.common.enums.OrderStatus;
+import com.example.exam_system.common.enums.TimePeriod;
+import com.example.exam_system.configuration.exception.AppException;
+import com.example.exam_system.configuration.exception.ErrorCode;
 import com.example.exam_system.features.account.entity.User;
 import com.example.exam_system.features.account.service.UserService;
 import com.example.exam_system.features.exam.entity.Exam;
 import com.example.exam_system.features.exam.service.ExamService;
+import com.example.exam_system.features.payment.dto.request.OrderActiveRequest;
 import com.example.exam_system.features.payment.dto.request.OrderRequest;
+import com.example.exam_system.features.payment.dto.response.AdminTransactionResponse;
 import com.example.exam_system.features.payment.dto.response.OrderResponse;
 import com.example.exam_system.features.payment.dto.response.TransactionResponse;
 import com.example.exam_system.features.payment.entity.Order;
@@ -15,12 +20,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -118,5 +125,57 @@ public class OrderService {
         Order order = orderRepository.findByOrderCode(orderCode)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
         return order.getStatus();
+    }
+
+    // ADMIN: danh sách toàn bộ giao dịch
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('ADMIN')")
+    public Page<AdminTransactionResponse> getAllTransaction(String title, OrderStatus status,
+                                                            TimePeriod period, Pageable pageable) {
+        if (title != null && title.isBlank()) {
+            title = null;
+        }
+        String statusName = status != null ? status.name() : null;
+        // Khoảng thời gian [from, to): to luôn là 00:00 ngày mai, period = null -> tất cả thời gian
+        LocalDateTime from = null;
+        LocalDateTime to = null;
+        if (period != null) {
+            LocalDate today = LocalDate.now();
+            to = today.plusDays(1).atStartOfDay();
+            switch (period) {
+                case TODAY -> from = today.atStartOfDay();
+                case LAST_7_DAYS -> from = today.minusDays(6).atStartOfDay();
+                case THIS_MONTH -> from = today.withDayOfMonth(1).atStartOfDay();
+            }
+        }
+        Page<Order> orders = orderRepository.getAllTransaction(title, statusName, from, to, pageable);
+        List<AdminTransactionResponse> mapping = new ArrayList<>();
+        for (Order o : orders) {
+            mapping.add(toAdminTransactionResponse(o));
+        }
+        return new PageImpl<>(mapping, orders.getPageable(), orders.getTotalElements());
+    }
+
+    // ADMIN: khóa / mở hiệu lực bài thi đã mua theo mã giao dịch
+    @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasRole('ADMIN')")
+    public AdminTransactionResponse updateActive(String orderCode, OrderActiveRequest request) {
+        Order order = orderRepository.findByOrderCode(orderCode)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+        order.setActive(request.getIsActive());
+        return toAdminTransactionResponse(order);
+    }
+
+    private AdminTransactionResponse toAdminTransactionResponse(Order o) {
+        return AdminTransactionResponse.builder()
+                .orderCode(o.getOrderCode())
+                .userId(o.getUser().getId())
+                .fullName(o.getUser().getFullName())
+                .title(o.getExam().getTitle())
+                .unitPrice(o.getUnitPrice())
+                .status(o.getStatus())
+                .paidAt(o.getPaidAt())
+                .isActive(o.isActive())
+                .build();
     }
 }

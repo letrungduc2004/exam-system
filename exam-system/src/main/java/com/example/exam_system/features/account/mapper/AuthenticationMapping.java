@@ -13,6 +13,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 public interface AuthenticationMapping {
 
     @Mapping(target = "roles", ignore = true)
+    @Mapping(target = "status", ignore = true)
     User toUser(RegisterRequest request);
 
     RegisterResponse toAuthenticationResponse(User user);

@@ -70,6 +70,9 @@ public class AuthenticationService {
             throw new AppException(ErrorCode.USERNAME_PASSWORD_NOT_FOUND);
         }
 
+        // Kiểm tra sau password để không lộ trạng thái tài khoản cho người không biết mật khẩu
+        checkAccountActive(user);
+
         // Login thành công tạo token
         return LoginResponse.builder()
                 .token(createToken(user))
@@ -78,7 +81,14 @@ public class AuthenticationService {
                 .build();
     }
 
-    private List<String> getRole(User user) {
+    // Tài khoản bị khóa (status = false) không được đăng nhập / refresh token / khôi phục mật khẩu
+    private void checkAccountActive(User user) {
+        if (!user.isStatus()) {
+            throw new AppException(ErrorCode.ACCOUNT_LOCKED);
+        }
+    }
+
+    public List<String> getRole(User user) {
         Set<com.example.exam_system.features.account.entity.Role> role = user.getRoles();
         List<String> ro = new ArrayList<>();
         for (com.example.exam_system.features.account.entity.Role r : role) {
@@ -141,6 +151,7 @@ public class AuthenticationService {
         // Set Role
         List<com.example.exam_system.features.account.entity.Role> role = roleRepository.findAllById(List.of(Role.STUDENT.name()));
         user.setRoles(new HashSet<>(role));
+        user.setStatus(true);
 
         // Set Password
         user.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -152,6 +163,7 @@ public class AuthenticationService {
     public MailResponse sendOtpToMail(MailRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(ErrorCode.MAIL_NOT_FOUND));
+        checkAccountActive(user);
         // Gửi Mail
         String optVerifier = generateOTP();
         SimpleMailMessage send = mailFuncation.sendMessage(
@@ -192,6 +204,7 @@ public class AuthenticationService {
     public void changePassword(ChangePasswordRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new AppException(ErrorCode.MAIL_NOT_FOUND));
+        checkAccountActive(user);
 
         // Kiểm tra confirmPassword
         String password = request.getPassword();
@@ -216,6 +229,9 @@ public class AuthenticationService {
             String userName = signedJWT.getJWTClaimsSet().getSubject();
             User user = userRepository.findByUserName(userName).orElseThrow(()
                     -> new AppException(ErrorCode.USER_NOT_FOUND));
+
+            // Tài khoản bị khóa không được cấp token mới
+            checkAccountActive(user);
 
             // Chỉ refresh: nếu time hiện tại < (hạn token + thời gian tối đa refresh)
             if (Instant.now().isAfter(maxTimeRefresh)) {
