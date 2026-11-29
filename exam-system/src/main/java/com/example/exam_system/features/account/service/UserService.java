@@ -16,6 +16,7 @@ import com.example.exam_system.features.account.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.ZoneId;
+import java.time.LocalDate;
 import java.io.IOException;
 import java.util.*;
 
@@ -55,22 +58,63 @@ public class UserService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public void updateUser(PasswordRequest request) {
+    public UserInforResponse updateUser(PasswordRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = findByUserName(authentication.getName());
 
-        // Kiểm tra password có đúng không
-        boolean isMatches = passwordEncoder.matches(request.getOldPassword(), user.getPassword());
-        if (!isMatches) {
-            throw new AppException(ErrorCode.PASSWORD_INVALID);
-        }
-        // Kiểm tra confirmPassword
+        String oldPassword = request.getOldPassword();
         String password = request.getPassword();
         String confirmPassword = request.getConfirmPassword();
-        if (!password.equals(confirmPassword)) {
-            throw new AppException(ErrorCode.CONFIRM_PASSWORD);
+        boolean changeName = request.getFullName() != null;
+        boolean changePassword = hasText(oldPassword) || hasText(password) || hasText(confirmPassword);
+        if (!changeName && !changePassword) {
+            throw new AppException(ErrorCode.UPDATE_INFO_EMPTY);
         }
-        user.setPassword(passwordEncoder.encode(password));
+
+        // Đổi mật khẩu: kiểm tra trước để không đổi tên nửa chừng khi mật khẩu sai
+        if (changePassword) {
+            if (!hasText(oldPassword) || !hasText(password)) {
+                throw new AppException(ErrorCode.PASSWORD_EMPTY);
+            }
+            if (!hasText(confirmPassword)) {
+                throw new AppException(ErrorCode.CONFIRM_PASSWORD_EMPTY);
+            }
+            // Kiểm tra password có đúng không
+            boolean isMatches = passwordEncoder.matches(oldPassword, user.getPassword());
+            if (!isMatches) {
+                throw new AppException(ErrorCode.PASSWORD_INVALID);
+            }
+            // Kiểm tra confirmPassword
+            if (!password.equals(confirmPassword)) {
+                throw new AppException(ErrorCode.CONFIRM_PASSWORD);
+            }
+        }
+
+        // Đổi họ tên
+        if (changeName) {
+            String fullName = request.getFullName().trim().replaceAll("\\s+", " ");
+            if (fullName.isEmpty()) {
+                throw new AppException(ErrorCode.FULLNAME_EMPTY);
+            }
+            if (fullName.length() > 100) {
+                throw new AppException(ErrorCode.FULLNAME_TOO_LONG);
+            }
+            user.setFullName(fullName);
+        }
+
+        if (changePassword) {
+            user.setPassword(passwordEncoder.encode(password));
+        }
+
+        UserInforResponse response = UserInforResponse.builder()
+                .id(user.getId())
+                .fullName(user.getFullName())
+                .build();
+        return response;
+    }
+
+    private boolean hasText(String value) {
+        return value != null && !value.isEmpty();
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -136,5 +180,46 @@ public class UserService {
         User user = userRepository.findByUserName(userName)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
         return user;
+    }
+
+    // ===== ADMIN: Dashboard (feature homepage) =====
+    // createdAt chỉ lưu ngày nên lọc theo khoảng ngày [from, toExclusive)
+    @PreAuthorize("hasRole('ADMIN')")
+    public long countNewUsers(LocalDate from, LocalDate toExclusive) {
+        return userRepository.countNewUsers(java.sql.Date.valueOf(from), java.sql.Date.valueOf(toExclusive));
+    }
+
+    // Số tài khoản mới gom theo ngày tạo
+    @PreAuthorize("hasRole('ADMIN')")
+    public Map<LocalDate, Long> getNewUsersByDay(LocalDate from, LocalDate toExclusive) {
+        List<Date> dates = userRepository.findNewUserDatesBetween(
+                java.sql.Date.valueOf(from), java.sql.Date.valueOf(toExclusive));
+        Map<LocalDate, Long> result = new HashMap<>();
+        for (Date date : dates) {
+            LocalDate day = toLocalDate(date);
+            if (day == null) {
+                continue;
+            }
+            Long current = result.get(day);
+            result.put(day, current == null ? 1L : current + 1);
+        }
+        return result;
+    }
+
+    // Tài khoản đăng ký gần nhất
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<User> getLatestUsers(int limit) {
+        return userRepository.findLatestUsers(PageRequest.of(0, limit));
+    }
+
+    // java.sql.Date không hỗ trợ toInstant() nên phải tách trường hợp
+    private LocalDate toLocalDate(Date date) {
+        if (date == null) {
+            return null;
+        }
+        if (date instanceof java.sql.Date) {
+            return ((java.sql.Date) date).toLocalDate();
+        }
+        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
     }
 }

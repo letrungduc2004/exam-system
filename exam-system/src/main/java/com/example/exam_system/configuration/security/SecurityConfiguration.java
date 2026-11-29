@@ -26,7 +26,7 @@ public class SecurityConfiguration {
 
     private final String[] PUBLIC_POST_ENDPOINT = {
             "/login", "/register", "/refresh-token", "/logout-token",
-            "/send-otp", "/verifier-otp", "/change-password ",
+            "/send-otp", "/verifier-otp", "/change-password",
             "/sales", "/payments"
     };
 
@@ -73,8 +73,8 @@ public class SecurityConfiguration {
     @Bean
     public JwtAuthenticationConverter converter() {
         JwtGrantedAuthoritiesConverter grant = new JwtGrantedAuthoritiesConverter();
-        grant.setAuthoritiesClaimName("authorities");
-        grant.setAuthorityPrefix("");
+        grant.setAuthoritiesClaimName("authorities"); // cấu hình đọc claim authorities thay vì claim scope mặc định
+        grant.setAuthorityPrefix(""); // bỏ tiền tố SCOPE
 
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(grant);

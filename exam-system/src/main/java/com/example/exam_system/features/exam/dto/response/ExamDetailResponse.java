@@ -17,7 +17,8 @@ public class ExamDetailResponse {
     private Integer duration;
     private String level;
     private String difficulty;
-    private String price;
+    private String price; // luôn là giá thật của bài thi
+    private Boolean isPurchased; // người dùng đã thanh toán bài thi (đơn PAID, còn hiệu lực)
     private String discription;
     private Double start;
     private String userCount;

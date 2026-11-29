@@ -116,6 +116,8 @@ public enum ErrorCode {
     ACCOUNT_LOCKED(4008, "Tài khoản của bạn đã bị khóa", HttpStatus.FORBIDDEN),
     USER_STATUS_EMPTY(4009, "Trạng thái tài khoản không được để trống", HttpStatus.BAD_REQUEST),
     CANNOT_LOCK_YOURSELF(4010, "Bạn không thể tự khóa tài khoản của mình", HttpStatus.BAD_REQUEST),
+    FULLNAME_TOO_LONG(4011, "Họ và tên không được vượt quá 100 ký tự", HttpStatus.BAD_REQUEST),
+    UPDATE_INFO_EMPTY(4012, "Không có thông tin nào để cập nhật", HttpStatus.BAD_REQUEST),
 
     // ACCOUNT
     USERNAME_PASSWORD_NOT_FOUND(4000, "Tên tài khoản hoặc mật khẩu không khớp", HttpStatus.NOT_FOUND),

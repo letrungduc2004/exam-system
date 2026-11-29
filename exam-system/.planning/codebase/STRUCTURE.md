@@ -56,7 +56,7 @@ src/main/java/com/example/exam_system/
 
 ## Internal Feature Module Standard Layout
 
-Every feature package under `com.example.exam_system.features.<feature_name>` follows a predictable structure:
+Every features package under `com.example.exam_system.features.<feature_name>` follows a predictable structure:
 
 - `controller/`: REST API Endpoints (`<Feature>Controller.java`)
 - `dto/`:

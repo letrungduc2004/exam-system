@@ -3,8 +3,7 @@ package com.example.exam_system.features.course.dto.response;
 import com.example.exam_system.features.account.dto.response.InstructorResponse;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -13,6 +12,9 @@ import java.util.UUID;
 
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class CourseDetailResponse {
     // courses
     private UUID publicCourseId;

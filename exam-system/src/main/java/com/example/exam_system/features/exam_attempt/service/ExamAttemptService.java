@@ -21,11 +21,14 @@ import com.example.exam_system.features.exam_attempt.pattern.strategy.ExamStrate
 import com.example.exam_system.features.exam_attempt.repository.ExamAttemptRepository;
 import com.example.exam_system.features.exam_attempt.repository.StudentAnswerRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -120,5 +123,28 @@ public class ExamAttemptService {
         if (status != null && !status.equals(AttemptStatus.STARTED.name())) {
             throw new AppException(ErrorCode.EXAM_ATTEMPT_SUBMIT);
         }
+    }
+
+    // ===== ADMIN: Dashboard (feature homepage) =====
+    @PreAuthorize("hasRole('ADMIN')")
+    public long countSubmitted(LocalDateTime from, LocalDateTime to) {
+        return examAttemptRepository.countSubmitted(from, to);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public long countPassed(LocalDateTime from, LocalDateTime to) {
+        return examAttemptRepository.countPassed(from, to);
+    }
+
+    // Số học viên khác nhau có làm bài trong khoảng [from, to)
+    @PreAuthorize("hasRole('ADMIN')")
+    public long countActiveLearners(LocalDateTime from, LocalDateTime to) {
+        return examAttemptRepository.countActiveLearners(from, to);
+    }
+
+    // Bài nộp gần nhất (đã kèm user và exam)
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<ExamAttempt> getLatestSubmitted(int limit) {
+        return examAttemptRepository.findLatestSubmitted(PageRequest.of(0, limit));
     }
 }

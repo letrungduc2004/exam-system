@@ -18,6 +18,7 @@ import com.example.exam_system.features.news.repository.NewsCommentRepository;
 import com.example.exam_system.features.news.repository.NewsDetailRepository;
 import com.example.exam_system.features.news.repository.NewsRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -145,5 +146,12 @@ public class NewsService {
                 .news(news)
                 .build();
         newsCommentRepository.save(comment);
+    }
+
+    // ===== ADMIN: Dashboard (feature homepage) =====
+    // Bình luận tin tức gần nhất (đã kèm user và news)
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<NewsComment> getLatestComments(int limit) {
+        return newsCommentRepository.findLatestComments(PageRequest.of(0, limit));
     }
 }

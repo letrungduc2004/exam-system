@@ -92,6 +92,16 @@ public class CourseController {
         return response;
     }
 
+    @GetMapping("/course-batches")
+    public APIResponse<List<CourseBatchesResponse>> getBatches(@RequestParam(name = "publicCourseId") UUID publicCourseId) {
+        APIResponse<List<CourseBatchesResponse>> response = APIResponse.<List<CourseBatchesResponse>>builder()
+                .code(1000)
+                .message("Danh sách lớp khai giảng")
+                .data(courseService.getBatches(publicCourseId))
+                .build();
+        return response;
+    }
+
     @PostMapping("/course-batches")
     public APIResponse<CourseBatchesResponse> createBatches(@RequestBody @Valid CreateCourseBatchesRequest request) {
         APIResponse<CourseBatchesResponse> response = APIResponse.<CourseBatchesResponse>builder()

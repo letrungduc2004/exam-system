@@ -15,6 +15,10 @@ public class PasswordConstrain implements ConstraintValidator<PasswordValidation
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
+        // null / rỗng do @NotEmpty (hoặc service) kiểm tra; ở đây chỉ kiểm tra định dạng
+        if (value == null || value.isEmpty()) {
+            return true;
+        }
         return value.matches(regex);
     }
 }

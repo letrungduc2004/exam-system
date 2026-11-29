@@ -40,12 +40,13 @@ public class UserController {
     }
 
 
+    // Cập nhật họ tên và/hoặc mật khẩu của tài khoản đang đăng nhập
     @PatchMapping("/user-info")
-    public APIResponse<Void> updateUser(@RequestBody @Valid PasswordRequest request) {
-        userService.updateUser(request);
-        APIResponse<Void> response = APIResponse.<Void>builder()
+    public APIResponse<UserInforResponse> updateInfo(@RequestBody @Valid PasswordRequest request) {
+        APIResponse<UserInforResponse> response = APIResponse.<UserInforResponse>builder()
                 .code(1000)
-                .message("Đổi mật khẩu thành công")
+                .message("Cập nhật thông tin thành công")
+                .data(userService.updateUser(request))
                 .build();
         return response;
     }

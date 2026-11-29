@@ -30,7 +30,8 @@ public interface ExamMapping {
         response.setDuration(projection.getDuration());
         response.setLevel(projection.getLevel());
         response.setDifficulty(definedDifficult(projection.getDifficulty()));
-        response.setPrice(definedPrice(projection.getPrice(), projection.getIsActive()));
+        response.setPrice(definedPrice(projection.getPrice()));
+        response.setIsPurchased(Boolean.TRUE.equals(projection.getIsActive()));
         response.setDiscription(projection.getDiscription());
         response.setStart(projection.getStart());
         response.setUserCount(definedUserCount(projection.getUserCount()));
@@ -48,10 +49,9 @@ public interface ExamMapping {
     }
 
 
-    default String definedPrice(Double price, Boolean isActive) {
-        if (Boolean.TRUE.equals(isActive)) {
-            return "miễn phí";
-        }
+    // Chỉ định dạng giá thật; trạng thái "đã mua" trả riêng ở isPurchased.
+    // Trước đây bài đã mua bị đổi thành "miễn phí" -> danh sách sort theo giá trông như sai thứ tự.
+    default String definedPrice(Double price) {
         if (price == null) {
             return "N/A";
         }

@@ -8,7 +8,7 @@ last_mapped_at: 2026-09-18
 
 ## Architectural Overview
 
-The `exam-system` application is built as a **Feature-Driven Modular Monolith** using Spring Boot 4.0.5. Code is modularized primarily by business domain/feature rather than technical layer alone, placing related Controllers, Services, Repositories, Entities, and DTOs within feature packages.
+The `exam-system` application is built as a **Feature-Driven Modular Monolith** using Spring Boot 4.0.5. Code is modularized primarily by business domain/features rather than technical layer alone, placing related Controllers, Services, Repositories, Entities, and DTOs within features packages.
 
 ```
 com.example.exam_system/
@@ -29,7 +29,7 @@ com.example.exam_system/
 
 ## Module Layers within Features
 
-Each feature module under `com.example.exam_system.features.<feature>` follows standard layered responsibility:
+Each features module under `com.example.exam_system.features.<features>` follows standard layered responsibility:
 
 1. **Controller Layer (`controller/`):** Exposes HTTP REST endpoints, validates request payloads with `@Valid`, and delegates business operations to services.
 2. **Service Layer (`service/`):** Enforces business logic, domain validation, transaction boundaries (`@Transactional`), and entity state changes.
@@ -41,7 +41,7 @@ Each feature module under `com.example.exam_system.features.<feature>` follows s
 
 ### 1. Feature Modularization
 
-Organizing code around feature modules (`features/exam_attempt`, `features/payment`, etc.) prevents high coupling between unrelated domains and allows isolated feature updates.
+Organizing code around features modules (`features/exam_attempt`, `features/payment`, etc.) prevents high coupling between unrelated domains and allows isolated features updates.
 
 ### 2. Strategy & Factory Patterns in Exam Grading
 

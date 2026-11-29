@@ -4,7 +4,7 @@
 
 **Exam System - Learning Feature**
 
-REST API endpoints for the Learning feature of the Exam System backend. Exposes endpoints to retrieve Japanese language learning data (Grammar, Kanji, and Vocabulary) filtered by level (default `N5`) for client consumption.
+REST API endpoints for the Learning features of the Exam System backend. Exposes endpoints to retrieve Japanese language learning data (Grammar, Kanji, and Vocabulary) filtered by level (default `N5`) for client consumption.
 
 **Core Value:** Provide clean, fast, and structured REST APIs to fetch Grammar, Kanji, and Vocabulary data formatted according to `com.example.exam_system.features.learning.dto.response` DTO specifications.
 
@@ -70,7 +70,7 @@ REST API endpoints for the Learning feature of the Exam System backend. Exposes 
 
 ### 1. Class & Package Naming
 
-- **Packages:** Lowercase single-word or snake_case for feature packages (`com.example.exam_system.features.exam_attempt`).
+- **Packages:** Lowercase single-word or snake_case for features packages (`com.example.exam_system.features.exam_attempt`).
 - **Classes:** PascalCase nouns matching responsibility (`NewsController`, `SecurityConfiguration`, `CustomJwtDecoder`).
 - **Interfaces:** PascalCase (`NewsRepository`, `GrammarRepository`).
 - **DTOs:** Suffix with `Request` or `Response` (`NewsDetailResponse`, `GrammarResponse`).
@@ -87,13 +87,13 @@ REST API endpoints for the Learning feature of the Exam System backend. Exposes 
 
 ### 1. Service Layer Rules
 
-- **Concrete Class Only:** Create only one single `@Service` concrete class per feature module. Do NOT create service interfaces or `Impl` classes.
+- **Concrete Class Only:** Create only one single `@Service` concrete class per features module. Do NOT create service interfaces or `Impl` classes.
 - **Traditional For Loops:** Do NOT use Stream API (`.stream()`, `.map()`, `.collect()`) in service methods. Always write traditional `for` loops for list iterations and transformations.
 
 ### 2. Controller Conventions
 
 - **Explicit APIResponse Variable Return:** REST Controllers must declare, build, and return `APIResponse<T>` explicitly using variable builder syntax (no inline short returns):
-- **Validation & Verbs:** Annotate REST Controllers with `@RestController` and `@RequestMapping("/<feature>")`. Validate request payloads using `@Valid` on `@RequestBody` parameters.
+- **Validation & Verbs:** Annotate REST Controllers with `@RestController` and `@RequestMapping("/<features>")`. Validate request payloads using `@Valid` on `@RequestBody` parameters.
 
 ### 3. Repository Layer Rules
 

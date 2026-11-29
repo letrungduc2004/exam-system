@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,4 +30,25 @@ public interface UserRepository extends JpaRepository<User, UUID> {
             "and (:status is null or u.status =:status) " +
             "and u.userName != 'Admin' " )
     Page<User> getAccountInfo(String name, Boolean status, Pageable pageable);
+
+    // ===== ADMIN: Dashboard (feature homepage) =====
+    // createdAt chỉ lưu ngày (TemporalType.DATE) nên lọc theo khoảng ngày [fromDate, toDate)
+    @Query("select count(u) from User u " +
+            "where u.userName != 'Admin' " +
+            "and u.createdAt >= :fromDate and u.createdAt < :toDate ")
+    long countNewUsers(@Param("fromDate") Date fromDate,
+                       @Param("toDate") Date toDate);
+
+    // Ngày tạo của từng tài khoản mới để vẽ biểu đồ
+    @Query("select u.createdAt from User u " +
+            "where u.userName != 'Admin' " +
+            "and u.createdAt >= :fromDate and u.createdAt < :toDate ")
+    List<Date> findNewUserDatesBetween(@Param("fromDate") Date fromDate,
+                                       @Param("toDate") Date toDate);
+
+    // Tài khoản đăng ký gần nhất
+    @Query("select u from User u " +
+            "where u.userName != 'Admin' and u.createdAt is not null " +
+            "order by u.createdAt desc ")
+    List<User> findLatestUsers(Pageable pageable);
 }

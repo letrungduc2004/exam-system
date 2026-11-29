@@ -14,7 +14,7 @@
 
 ## Out of Scope
 
-- Audio pronunciation streaming service — handled externally or deferred to future audio feature.
+- Audio pronunciation streaming service — handled externally or deferred to future audio features.
 
 ## Traceability
 

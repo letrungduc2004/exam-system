@@ -27,6 +27,7 @@ import com.example.exam_system.features.course.repository.CourseRepository;
 import com.example.exam_system.features.course.repository.SyllabusRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -160,6 +161,14 @@ public class CourseService {
         courseRepository.save(course);
     }
 
+    // ADMIN: lấy danh sách lớp khai giảng của khóa học
+    @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<CourseBatchesResponse> getBatches(UUID publicCourseId) {
+        Course course = existingCourse(publicCourseId);
+        return batchesRepository.findBatchesByCourseId(course.getId());
+    }
+
     // ADMIN: thêm lớp khai giảng cho khóa học
     @Transactional(rollbackFor = Exception.class)
     @PreAuthorize("hasRole('ADMIN')")
@@ -256,6 +265,15 @@ public class CourseService {
                 .build();
     }
 
+    // ===== ADMIN: Dashboard (feature homepage) =====
+    // Lớp đang mở (khóa học chưa xóa mềm, lớp còn chỗ), kèm course và instructor
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<CourseBatches> getOpenBatches(int limit) {
+        return batchesRepository.findOpenBatches(PageRequest.of(0, limit));
+    }
 
-
+    @PreAuthorize("hasRole('ADMIN')")
+    public long countOpenBatches() {
+        return batchesRepository.countOpenBatches();
+    }
 }

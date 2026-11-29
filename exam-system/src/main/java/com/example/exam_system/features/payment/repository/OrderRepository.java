@@ -48,4 +48,26 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                                   @Param("toDate") LocalDateTime toDate,
                                   Pageable pageable);
 
+    // ===== ADMIN: Dashboard (feature homepage) =====
+    // Tổng doanh thu của đơn PAID trong khoảng [fromDate, toDate)
+    @Query("select coalesce(sum(o.unitPrice), 0) from Order o " +
+            "where o.status = 'PAID' " +
+            "and o.paidAt >= :fromDate and o.paidAt < :toDate ")
+    Long sumPaidRevenue(@Param("fromDate") LocalDateTime fromDate,
+                        @Param("toDate") LocalDateTime toDate);
+
+    // Thời điểm thanh toán + số tiền của đơn PAID để vẽ biểu đồ: phần tử [0] = paidAt, [1] = unitPrice
+    @Query("select o.paidAt, o.unitPrice from Order o " +
+            "where o.status = 'PAID' " +
+            "and o.paidAt >= :fromDate and o.paidAt < :toDate ")
+    List<Object[]> findPaidAmountsBetween(@Param("fromDate") LocalDateTime fromDate,
+                                          @Param("toDate") LocalDateTime toDate);
+
+    // Các đơn PAID mới nhất
+    @Query("select o from Order o " +
+            "join fetch o.exam e " +
+            "join fetch o.user u " +
+            "where o.status = 'PAID' " +
+            "order by o.paidAt desc, o.id desc ")
+    List<Order> findLatestPaidOrders(Pageable pageable);
 }

@@ -8,6 +8,7 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -62,7 +63,7 @@ public class GlobalException {
     // body JSON không đọc được (vd: UUID sai định dạng trong request)
     // và request multipart thiếu part bắt buộc
     @ExceptionHandler(value = {MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class,
-            MissingServletRequestPartException.class})
+            MissingServletRequestPartException.class, MissingServletRequestParameterException.class})
     public ResponseEntity<APIResponse> invalidRequest(Exception exception) {
         log.error("Request không hợp lệ: " + exception.getMessage());
         ErrorCode errorCode = ErrorCode.INVALID_REQUEST;

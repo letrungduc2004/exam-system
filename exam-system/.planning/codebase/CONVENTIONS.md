@@ -10,7 +10,7 @@ last_mapped_at: 2026-09-18
 
 ### 1. Class & Package Naming
 
-- **Packages:** Lowercase single-word or snake_case for feature packages (`com.example.exam_system.features.exam_attempt`).
+- **Packages:** Lowercase single-word or snake_case for features packages (`com.example.exam_system.features.exam_attempt`).
 - **Classes:** PascalCase nouns matching responsibility (`NewsController`, `SecurityConfiguration`, `CustomJwtDecoder`).
 - **Interfaces:** PascalCase (`NewsRepository`, `GrammarRepository`).
 - **DTOs:** Suffix with `Request` or `Response` (`NewsDetailResponse`, `GrammarResponse`).
@@ -32,7 +32,7 @@ last_mapped_at: 2026-09-18
 
 ### 1. Service Layer Rules
 
-- **Concrete Class Only:** Create only one single `@Service` concrete class per feature module. Do NOT create service interfaces or `Impl` classes.
+- **Concrete Class Only:** Create only one single `@Service` concrete class per features module. Do NOT create service interfaces or `Impl` classes.
 - **Traditional For Loops:** Do NOT use Stream API (`.stream()`, `.map()`, `.collect()`) in service methods. Always write traditional `for` loops for list iterations and transformations.
 
 ### 2. Controller Conventions
@@ -46,7 +46,7 @@ last_mapped_at: 2026-09-18
           .build();
   return response;
   ```
-- **Validation & Verbs:** Annotate REST Controllers with `@RestController` and `@RequestMapping("/<feature>")`. Validate request payloads using `@Valid` on `@RequestBody` parameters.
+- **Validation & Verbs:** Annotate REST Controllers with `@RestController` and `@RequestMapping("/<features>")`. Validate request payloads using `@Valid` on `@RequestBody` parameters.
 
 ### 3. Repository Layer Rules
 

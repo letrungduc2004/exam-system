@@ -10,6 +10,9 @@ import java.util.UUID;
 
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class CourseResponse {
     private UUID publicCourseId;
     private String title; // Tên khóa học

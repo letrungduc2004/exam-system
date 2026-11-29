@@ -16,6 +16,7 @@ import com.example.exam_system.features.payment.dto.response.TransactionResponse
 import com.example.exam_system.features.payment.entity.Order;
 import com.example.exam_system.features.payment.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -27,6 +28,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.util.Map;
+import java.util.HashMap;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -177,5 +180,43 @@ public class OrderService {
                 .paidAt(o.getPaidAt())
                 .isActive(o.isActive())
                 .build();
+    }
+
+    // ===== ADMIN: Dashboard (feature homepage) =====
+    // Tổng doanh thu đơn PAID trong khoảng [from, to)
+    @PreAuthorize("hasRole('ADMIN')")
+    public long getPaidRevenue(LocalDateTime from, LocalDateTime to) {
+        Long revenue = orderRepository.sumPaidRevenue(from, to);
+        return revenue == null ? 0L : revenue;
+    }
+
+    // Doanh thu đơn PAID gom theo ngày thanh toán
+    @PreAuthorize("hasRole('ADMIN')")
+    public Map<LocalDate, Long> getPaidRevenueByDay(LocalDateTime from, LocalDateTime to) {
+        List<Object[]> rows = orderRepository.findPaidAmountsBetween(from, to);
+        Map<LocalDate, Long> result = new HashMap<>();
+        for (Object[] row : rows) {
+            LocalDateTime paidAt = (LocalDateTime) row[0];
+            if (paidAt == null) {
+                continue;
+            }
+            Long unitPrice = (Long) row[1];
+            long amount = unitPrice == null ? 0L : unitPrice;
+            LocalDate day = paidAt.toLocalDate();
+            Long current = result.get(day);
+            result.put(day, current == null ? amount : current + amount);
+        }
+        return result;
+    }
+
+    // Các đơn PAID mới nhất
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<AdminTransactionResponse> getLatestPaidOrders(int limit) {
+        List<Order> orders = orderRepository.findLatestPaidOrders(PageRequest.of(0, limit));
+        List<AdminTransactionResponse> result = new ArrayList<>();
+        for (Order o : orders) {
+            result.add(toAdminTransactionResponse(o));
+        }
+        return result;
     }
 }

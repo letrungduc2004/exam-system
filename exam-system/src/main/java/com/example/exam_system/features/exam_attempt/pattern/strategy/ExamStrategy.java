@@ -15,6 +15,7 @@ public interface ExamStrategy {
     ExamFieldResponse getQuestion(ExamAttempt attempt);
     // Lấy ra loại bài thi
     String examType();
+
     ExamAttempt startExam(User existingUser, Exam existingExam);
     void autoSaveAnswer(ExamAttempt examAttempt, List<AnswerRequest> studentAnswer);
     ExamAttempt submitExam(ExamAttempt examAttempt);
