@@ -3,20 +3,15 @@ package com.example.exam_system.common.utils.cloudinary.impl;
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 import com.example.exam_system.common.utils.cloudinary.CloudinaryFunction;
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
-import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
 

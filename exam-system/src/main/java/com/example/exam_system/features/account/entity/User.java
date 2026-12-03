@@ -22,9 +22,6 @@ public class User {
     @JdbcTypeCode(SqlTypes.UUID)
     UUID id;
 
-    @Column(name = "username", unique = true, nullable = false)
-    String userName;
-
     @Column(name = "full_name")
     String fullName;
 

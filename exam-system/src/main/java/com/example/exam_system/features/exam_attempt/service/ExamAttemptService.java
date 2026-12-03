@@ -1,15 +1,14 @@
 package com.example.exam_system.features.exam_attempt.service;
 
 import com.example.exam_system.common.enums.AttemptStatus;
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.account.entity.User;
 import com.example.exam_system.features.account.service.UserService;
 import com.example.exam_system.features.exam.dto.response.ExamFieldResponse;
 import com.example.exam_system.features.exam.entity.Exam;
 import com.example.exam_system.features.exam.service.ExamService;
 import com.example.exam_system.features.exam.service.QuestionCommentService;
-import com.example.exam_system.features.exam_attempt.dto.request.AIChatRequest;
 import com.example.exam_system.features.exam_attempt.dto.request.AnswerRequest;
 import com.example.exam_system.features.exam_attempt.dto.request.AttemptStartRequest;
 import com.example.exam_system.features.exam_attempt.dto.response.AttemptStartResponse;
@@ -48,7 +47,7 @@ public class ExamAttemptService {
     public AttemptStartResponse startExam(AttemptStartRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         // Kiểm tra danh tính User và Bài thi
-        User user = userService.findByUserName(authentication.getName());
+        User user = userService.findByEmail(authentication.getName());
         Exam exam = examService.existingExam(request.getPublicExamId());
 
         // Tìm chiến lược phù hợp cho bài thi

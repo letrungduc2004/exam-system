@@ -2,6 +2,7 @@ package com.example.exam_system.features.flashcard.repository;
 
 import com.example.exam_system.features.flashcard.dto.response.CardSetInfoResponse;
 import com.example.exam_system.features.flashcard.dto.response.CardSetResponse;
+import com.example.exam_system.features.flashcard.dto.response.MyCardSetResponse;
 import com.example.exam_system.features.flashcard.entity.CardSet;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,7 +26,10 @@ public interface CardSetRepository extends JpaRepository<CardSet, Long> {
                     c.name,
                     c.level,
                     c.type,
-                    c.description
+                    c.description,
+                    coalesce(c.kind, 'VOCAB'),
+                    (select count(q) from CardQuestion q where q.cardSet.id = c.id),
+                    (select count(q) from CardQuestion q where q.cardSet.id = c.id and q.mastered = true)
                 )
                 from CardSet c
                 where (
@@ -44,7 +48,7 @@ public interface CardSetRepository extends JpaRepository<CardSet, Long> {
 
 
     @Query("select new com.example.exam_system.features.flashcard.dto.response.CardSetResponse " +
-            "(c.publicId, c.name, c.level, c.type, c.description) from CardSet c " +
+            "(c.publicId, c.name, c.level, c.type, c.description, coalesce(c.kind, 'VOCAB')) from CardSet c " +
             "where c.type = 'he_thong'")
     List<CardSetResponse> getCardSetNotToken();
 
@@ -66,6 +70,25 @@ public interface CardSetRepository extends JpaRepository<CardSet, Long> {
     @Query("select count(c) from CardSet c " +
             "where c.id =:cardSetId and c.user.id !=:userId")
     Long countCardSet(UUID userId, Long cardSetId);
+
+
+    // Bộ thẻ của chính người dùng, lọc theo kind (null = tất cả). kind null ở dữ liệu cũ coi là VOCAB
+    @Query("""
+                select new com.example.exam_system.features.flashcard.dto.response.MyCardSetResponse(
+                    c.publicId,
+                    c.name,
+                    c.level,
+                    c.kind,
+                    c.description,
+                    (select count(i) from CardItem i where i.cardSet.id = c.id),
+                    (select count(q) from CardQuestion q where q.cardSet.id = c.id)
+                )
+                from CardSet c
+                where c.user.id = :userId
+                and (:kind is null or coalesce(c.kind, 'VOCAB') = :kind)
+                order by c.id desc
+            """)
+    List<MyCardSetResponse> getMyCardSet(@Param("userId") UUID userId, @Param("kind") String kind);
 
 
 }

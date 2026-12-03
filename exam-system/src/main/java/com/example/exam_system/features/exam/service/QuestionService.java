@@ -1,8 +1,7 @@
 package com.example.exam_system.features.exam.service;
 
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
-import com.example.exam_system.features.exam.dto.response.QuestionFieldResponse;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.exam.entity.Question;
 import com.example.exam_system.features.exam.repository.QuestionRepository;
 import lombok.RequiredArgsConstructor;

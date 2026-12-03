@@ -1,7 +1,7 @@
 package com.example.exam_system.features.exam_attempt.service;
 
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.account.entity.User;
 import com.example.exam_system.features.account.service.UserService;
 import com.example.exam_system.features.exam.dto.request.QuestionCommentRequest;
@@ -9,9 +9,7 @@ import com.example.exam_system.features.exam.dto.response.ExamHistoryResponse;
 import com.example.exam_system.features.exam.dto.response.PartHistoryResponse;
 import com.example.exam_system.features.exam.dto.response.QuestionCommentResponse;
 import com.example.exam_system.features.exam.dto.response.QuestionHistoryResponse;
-import com.example.exam_system.features.exam.entity.Option;
 import com.example.exam_system.features.exam.entity.Question;
-import com.example.exam_system.features.exam.entity.QuestionComment;
 import com.example.exam_system.features.exam.service.ExamService;
 import com.example.exam_system.features.exam.service.QuestionCommentService;
 import com.example.exam_system.features.exam.service.QuestionReportService;
@@ -27,15 +25,12 @@ import com.example.exam_system.features.exam_attempt.mapper.AttemptHistoryMappin
 import com.example.exam_system.features.exam_attempt.repository.ExamAttemptRepository;
 import com.example.exam_system.features.exam_attempt.repository.StudentAnswerRepository;
 import lombok.RequiredArgsConstructor;
-import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -72,7 +67,7 @@ public class AttemptHistoryService {
     public Page<AttemptHistoryResponse> getAttemptHistory(Pageable pageable) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        User user = userService.findByUserName(authentication.getName());
+        User user = userService.findByEmail(authentication.getName());
         Page<ExamAttempt> attempt = examAttemptRepository.findByUserId(user.getId(), pageable);
         List<AttemptHistoryResponse> result = historyMapping.toAttemptListHistory(attempt.getContent());
         return new PageImpl<>(result, attempt.getPageable(), attempt.getTotalElements());
@@ -133,7 +128,7 @@ public class AttemptHistoryService {
     @Transactional
     public String AIChatClient(AIChatRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = userService.findByUserName(authentication.getName());
+        User user = userService.findByEmail(authentication.getName());
         Question question = questionService.getQuestion(request.getQuestionId());
         List<String> optionName = question.getOptions().stream()
                 .map(x -> x.getContent())

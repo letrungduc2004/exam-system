@@ -1,7 +1,7 @@
 package com.example.exam_system.features.learning.service;
 
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.learning.dto.request.CompoundWordRequest;
 import com.example.exam_system.features.learning.dto.request.GrammarRequest;
 import com.example.exam_system.features.learning.dto.request.KanjiRequest;

@@ -11,14 +11,13 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
-import javax.print.attribute.standard.Media;
 import java.util.UUID;
 
 @SpringBootTest(classes = ExamSystemApplication.class)
@@ -29,7 +28,7 @@ public class UserControllerTest {
     @Autowired
     private MockMvc mockMvc; // Gửi request giả lập
 
-    @MockitoBean
+    @MockBean
     private UserService userService; // Giả lập output service trả về
 
 
@@ -94,11 +93,13 @@ public class UserControllerTest {
 
     @Test
     @WithMockUser
-    void updatePassword_validRequest_success() throws Exception{
+    void updatePassword_invalidNewPassword_badRequest() throws Exception{
         //Given: Chuẩn bị dữ liệu đầu vào, ra
+        // Chỉ mật khẩu mới sai định dạng (< 8 ký tự, không có số) để @Valid trả đúng 1 lỗi PASSWORD_ISVALID.
+        // oldPassword không bị validate ở DTO (service so khớp với mật khẩu trong DB).
         PasswordRequest password = PasswordRequest.builder()
-                .oldPassword("AAAa")
-                .password("AAAa1125")
+                .oldPassword("OldPass123")
+                .password("AAAa")
                 .confirmPassword("AAAa1125")
                 .build();
 
@@ -113,10 +114,13 @@ public class UserControllerTest {
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .content(convert)) // Dữ liệu gửi kèm dạng body postman
 
+        // Then: Kết quả đầu ra
                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.jsonPath("code").value(4007))
                 .andExpect(MockMvcResultMatchers.jsonPath("message").value("Mật khẩu phải có 8 ký tự, bao gồm cả chữ và số."))
         ;
 
-        // Then: Kết quả đầu ra
+        // Request bị chặn ở @Valid nên service không được gọi
+        Mockito.verify(userService, Mockito.never()).updateUser(Mockito.any());
     }
 }

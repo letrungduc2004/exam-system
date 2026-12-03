@@ -1,8 +1,8 @@
 package com.example.exam_system.features.payment.service;
 
 import com.example.exam_system.common.enums.OrderStatus;
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.payment.dto.request.SePayWebhookRequest;
 import com.example.exam_system.features.payment.entity.Order;
 import com.example.exam_system.features.payment.entity.TransactionDetail;

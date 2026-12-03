@@ -2,24 +2,21 @@ package features.account.service;
 
 import com.example.exam_system.features.account.dto.response.UserInforResponse;
 import com.example.exam_system.ExamSystemApplication;
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.account.dto.request.PasswordRequest;
 import com.example.exam_system.features.account.entity.User;
 import com.example.exam_system.features.account.repository.UserRepository;
 import com.example.exam_system.features.account.service.UserService;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentMatchers;
-import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -36,20 +33,20 @@ public class UserServiceTest {
     @Autowired
     private UserService userService; // Service THẬT cần kiểm tra
 
-    @MockitoBean
+    @MockBean
     private UserRepository userRepository; // Mock Database
 
-    @MockitoBean
+    @MockBean
     private PasswordEncoder passwordEncoder; // Mock PasswordEncoder
 
 
     @Test
-    @WithMockUser(username = "duclth")
+    @WithMockUser(username = "duclth@gmail.com")
     void updateUser_validMethod_success() throws Exception {
         // GIVEN: Chuẩn bị kịch bản test
         User mockUser = User.builder()
                 .id(UUID.randomUUID())
-                .userName("ductrung")
+                .email("ductrung@gmail.com")
                 .password("encodedOldPassword")
                 .build();
         PasswordRequest request = PasswordRequest.builder()
@@ -58,8 +55,8 @@ public class UserServiceTest {
                 .confirmPassword("NewPass123")
                 .build();
 
-        // 1. Giả lập tìm thấy User theo username từ token
-        Mockito.when(userRepository.findByUserName("duclth")).thenReturn(Optional.of(mockUser));
+        // 1. Giả lập tìm thấy User theo email (subject) từ token
+        Mockito.when(userRepository.findByEmail("duclth@gmail.com")).thenReturn(Optional.of(mockUser));
         Mockito.when(passwordEncoder.matches("OldPass123", "encodedOldPassword")).thenReturn(true);
         Mockito.when(passwordEncoder.encode("NewPass123")).thenReturn("encodedNewPassword");
 
@@ -75,7 +72,7 @@ public class UserServiceTest {
         // GIVEN:
         User mockUser = User.builder()
                 .id(UUID.randomUUID())
-                .userName("ductrung")
+                .email("ductrung@gmail.com")
                 .password("encodedOldPassword")
                 .build();
         PasswordRequest request = PasswordRequest.builder()
@@ -85,7 +82,7 @@ public class UserServiceTest {
                 .build();
 
         // When:
-        Mockito.when(userRepository.findByUserName(ArgumentMatchers.anyString())).thenReturn(Optional.of(mockUser));
+        Mockito.when(userRepository.findByEmail(ArgumentMatchers.anyString())).thenReturn(Optional.of(mockUser));
         Mockito.when(passwordEncoder.matches("OldPass123", "encodedOldPassword")).thenReturn(false);
 
         AppException app = assertThrows(AppException.class, () ->{
@@ -100,7 +97,7 @@ public class UserServiceTest {
         // GIVEN:
         User mockUser = User.builder()
                 .id(UUID.randomUUID())
-                .userName("ductrung")
+                .email("ductrung@gmail.com")
                 .password("encodedOldPassword")
                 .build();
         PasswordRequest request = PasswordRequest.builder()
@@ -109,7 +106,7 @@ public class UserServiceTest {
                 .confirmPassword("confirmPassword")
                 .build();
 
-        Mockito.when(userRepository.findByUserName(ArgumentMatchers.anyString())).thenReturn(Optional.of(mockUser));
+        Mockito.when(userRepository.findByEmail(ArgumentMatchers.anyString())).thenReturn(Optional.of(mockUser));
         Mockito.when(passwordEncoder.matches("OldPass123", "encodedOldPassword")).thenReturn(true);
 
         AppException app = assertThrows(AppException.class, () ->{
@@ -123,7 +120,7 @@ public class UserServiceTest {
     void updateUser_onlyFullName_success() {
         User mockUser = User.builder()
                 .id(UUID.randomUUID())
-                .userName("ductrung")
+                .email("ductrung@gmail.com")
                 .fullName("Tên Cũ")
                 .password("encodedOldPassword")
                 .build();
@@ -131,7 +128,7 @@ public class UserServiceTest {
                 .fullName("  Lê   Trung Đức ")
                 .build();
 
-        Mockito.when(userRepository.findByUserName(ArgumentMatchers.anyString())).thenReturn(Optional.of(mockUser));
+        Mockito.when(userRepository.findByEmail(ArgumentMatchers.anyString())).thenReturn(Optional.of(mockUser));
 
         UserInforResponse response = userService.updateUser(request);
 
@@ -145,14 +142,14 @@ public class UserServiceTest {
     void updateUser_blankFullName_throws() {
         User mockUser = User.builder()
                 .id(UUID.randomUUID())
-                .userName("ductrung")
+                .email("ductrung@gmail.com")
                 .fullName("Tên Cũ")
                 .build();
         PasswordRequest request = PasswordRequest.builder()
                 .fullName("   ")
                 .build();
 
-        Mockito.when(userRepository.findByUserName(ArgumentMatchers.anyString())).thenReturn(Optional.of(mockUser));
+        Mockito.when(userRepository.findByEmail(ArgumentMatchers.anyString())).thenReturn(Optional.of(mockUser));
 
         AppException app = assertThrows(AppException.class, () -> {
             userService.updateUser(request);

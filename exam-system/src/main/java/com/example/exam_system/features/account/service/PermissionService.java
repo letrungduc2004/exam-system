@@ -1,7 +1,7 @@
 package com.example.exam_system.features.account.service;
 
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.account.dto.request.PermissionRequest;
 import com.example.exam_system.features.account.dto.response.PermissionResponse;
 import com.example.exam_system.features.account.entity.Permission;

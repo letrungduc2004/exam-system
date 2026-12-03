@@ -1,13 +1,12 @@
 package com.example.exam_system.features.exam.service;
 
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.account.entity.User;
 import com.example.exam_system.features.account.service.UserService;
 import com.example.exam_system.features.exam.dto.request.QuestionCommentRequest;
 import com.example.exam_system.features.exam.entity.Question;
 import com.example.exam_system.features.exam.entity.QuestionReport;
-import com.example.exam_system.features.exam.repository.QuestionCommentRepository;
 import com.example.exam_system.features.exam.repository.QuestionReportRepository;
 import com.example.exam_system.features.exam.repository.QuestionRepository;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +25,7 @@ public class QuestionReportService {
 
     public void createReportQuestion(QuestionCommentRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = userService.findByUserName(authentication.getName());
+        User user = userService.findByEmail(authentication.getName());
         Question question = questionRepository.findById(request.getQuestionId())
                 .orElseThrow(() -> new AppException(ErrorCode.QUESTION_NOT_FOUND));
         try {

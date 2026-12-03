@@ -42,7 +42,7 @@ REST API endpoints for the Learning features of the Exam System backend. Exposes
 
 ### Security & Authentication
 
-- `org.springframework.boot:spring-boot-starter-oauth2-resource-server`: Security starter used for JWT resource server verification (`com.example.exam_system.configuration.security`).
+- `org.springframework.boot:spring-boot-starter-oauth2-resource-server`: Security starter used for JWT resource server verification (`com.example.exam_system.config.security`).
 - Custom JWT Security layer (`CustomJwtDecoder`, `CustomJwtBlackListToken`, `CustomAuthenticationEntryPoint`, `CustomAccessDeniedHandler`).
 
 ### Code Generation & Mapping
@@ -112,7 +112,7 @@ REST API endpoints for the Learning features of the Exam System backend. Exposes
 
 ### 3. ErrorCode Enum Registry
 
-- Centralized in `com.example.exam_system.configuration.exception.ErrorCode`:
+- Centralized in `com.example.exam_system.config.exception.ErrorCode`:
 
 <!-- GSD:conventions-end -->
 

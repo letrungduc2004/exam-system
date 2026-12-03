@@ -1,6 +1,6 @@
 package com.example.exam_system.features.account.dto.request;
 
-import com.example.exam_system.configuration.exception.validator.PasswordValidation;
+import com.example.exam_system.config.exception.validator.PasswordValidation;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.*;
@@ -11,9 +11,6 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class RegisterRequest {
-    @NotEmpty(message = "USERNAME_EMPTY")
-    private String userName;
-
     @NotEmpty(message = "FULLNAME_EMPTY")
     private String fullName;
 

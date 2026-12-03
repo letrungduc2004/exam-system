@@ -52,7 +52,7 @@ Located in `com.example.exam_system.features.exam_attempt.pattern`:
 
 ### 3. Custom Security & Token Lifecycle
 
-Located in `com.example.exam_system.configuration.security`:
+Located in `com.example.exam_system.config.security`:
 
 - Custom JWT decoder (`CustomJwtDecoder`) validating signature key and expiration.
 - Custom token blacklist repository/store (`CustomJwtBlackListToken`).
@@ -60,7 +60,7 @@ Located in `com.example.exam_system.configuration.security`:
 
 ### 4. Global Exception Handling Pattern
 
-Located in `com.example.exam_system.configuration.exception`:
+Located in `com.example.exam_system.config.exception`:
 
 - Centralized exception interception via `@ControllerAdvice` (`GlobalException.java`).
 - Domain exceptions thrown as `AppException(ErrorCode)`.

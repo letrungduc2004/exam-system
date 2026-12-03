@@ -7,10 +7,7 @@ import com.example.exam_system.features.account.service.AuthenticationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -19,6 +16,15 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
+
+    @PostMapping("/login-oauth2")
+    public APIResponse<LoginResponse> outBouthAuthentication(@RequestBody @Valid OAuth2LoginRequest request) {
+        APIResponse<LoginResponse> response = APIResponse.<LoginResponse>builder()
+                .code(1000)
+                .data(authenticationService.outBoundAuthenticated(request))
+                .build();
+        return response;
+    }
 
     @PostMapping("/login")
     public APIResponse<LoginResponse> login(@RequestBody @Valid LoginRequest request) {

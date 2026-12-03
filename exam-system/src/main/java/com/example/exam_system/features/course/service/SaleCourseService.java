@@ -1,20 +1,22 @@
 package com.example.exam_system.features.course.service;
 
 import com.example.exam_system.common.enums.SaleStatus;
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
+import com.example.exam_system.features.account.entity.User;
+import com.example.exam_system.features.account.service.AuthenticationService;
+import com.example.exam_system.features.account.service.UserService;
 import com.example.exam_system.features.course.dto.request.CreateSaleCourseRequest;
-import com.example.exam_system.features.course.dto.request.CreateSaleFieldCourseRequest;
 import com.example.exam_system.features.course.dto.request.UpdateSaleCourseRequest;
 import com.example.exam_system.features.course.dto.response.SaleDetailResponse;
 import com.example.exam_system.features.course.dto.response.SaleResponse;
 import com.example.exam_system.features.course.entity.Course;
-import com.example.exam_system.features.course.entity.CourseBatches;
 import com.example.exam_system.features.course.entity.SaleCourses;
 import com.example.exam_system.features.course.mapper.SaleCourseMapping;
 import com.example.exam_system.features.course.repository.BatchesRepository;
 import com.example.exam_system.features.course.repository.CourseRepository;
 import com.example.exam_system.features.course.repository.SaleCourseRepository;
+import com.example.exam_system.features.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -23,7 +25,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,8 +36,9 @@ import java.util.UUID;
 public class SaleCourseService {
     private final SaleCourseRepository saleCourseRepository;
     private final CourseRepository courseRepository;
-    private final BatchesRepository batchesRepository;
+    private final AuthenticationService authenticationService;
     private final SaleCourseMapping saleCourseMapping;
+    private final NotificationService notificationService;
 
     @Transactional(rollbackFor = Exception.class)
     public void saleCourseBatches(CreateSaleCourseRequest request) {
@@ -47,6 +49,11 @@ public class SaleCourseService {
                     -> new AppException(ErrorCode.COURSES_NOT_FOUND));
             mapping.setCourse(course);
             saleCourseRepository.save(mapping);
+
+            // Gửi thông báo hệ thống cho Admin
+            User user = authenticationService.adminInfo();
+            String message = "Khách hàng " + request.getUserName() + " đã đăng kí khóa học";
+            notificationService.pushNotification(message, user);
         } catch (DataIntegrityViolationException e) {
             throw new AppException(ErrorCode.COURSES_SALES_DUPLICATED);
         }

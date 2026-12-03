@@ -1,8 +1,8 @@
 package com.example.exam_system.features.exam.service;
 
 import com.example.exam_system.common.enums.ExamType;
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.account.entity.User;
 import com.example.exam_system.features.account.service.UserService;
 import com.example.exam_system.features.exam.dto.request.*;
@@ -71,7 +71,7 @@ public class ExamService {
                     level, priceFrom, priceTo, pageable);
         } else {
             // Nếu User  đăng nhập hiển thị thông tin khóa học đã thanh toán
-            User user = userService.findByUserName(authentication.getName());
+            User user = userService.findByEmail(authentication.getName());
             exam = examRepository.getExam(user.getId(), examType, difficulty,
                     level, priceFrom, priceTo, pageable);
         }
@@ -179,7 +179,7 @@ public class ExamService {
     public ExamDetailResponse getExamDetailInformation(UUID publicExamId) {
         // Lấy thông tin User hiện tại
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = userService.findByUserName(authentication.getName());
+        User user = userService.findByEmail(authentication.getName());
 
         ExamDetailProjection examProjection = examRepository.findByExamDetail(user.getId(), publicExamId)
                 .orElseThrow(() -> new AppException(ErrorCode.EXAM_NOT_FOUND));

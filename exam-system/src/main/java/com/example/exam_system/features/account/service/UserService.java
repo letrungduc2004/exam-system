@@ -1,11 +1,10 @@
 package com.example.exam_system.features.account.service;
 
 import com.example.exam_system.common.utils.cloudinary.CloudinaryFunction;
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.account.dto.request.InstructorRequest;
 import com.example.exam_system.features.account.dto.request.PasswordRequest;
-import com.example.exam_system.features.account.dto.request.UserRequest;
 import com.example.exam_system.features.account.dto.request.UserStatusRequest;
 import com.example.exam_system.features.account.dto.response.*;
 import com.example.exam_system.features.account.entity.Instructor;
@@ -26,12 +25,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.ZoneId;
 import java.time.LocalDate;
-import java.io.IOException;
 import java.util.*;
 
 @Service
@@ -48,8 +45,8 @@ public class UserService {
     @Transactional(rollbackFor = Exception.class)
     public UserInforResponse getInformation() {
         Authentication holder = SecurityContextHolder.getContext().getAuthentication();
-        String userName = holder.getName();
-        User user = findByUserName(userName);
+        String email = holder.getName();
+        User user = findByEmail(email);
 
         return UserInforResponse.builder()
                 .id(user.getId())
@@ -60,7 +57,7 @@ public class UserService {
     @Transactional(rollbackFor = Exception.class)
     public UserInforResponse updateUser(PasswordRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = findByUserName(authentication.getName());
+        User user = findByEmail(authentication.getName());
 
         String oldPassword = request.getOldPassword();
         String password = request.getPassword();
@@ -133,7 +130,7 @@ public class UserService {
 
         // Không cho admin tự khóa chính mình (sẽ không còn ai mở khóa được)
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!request.getStatus() && user.getUserName().equals(authentication.getName())) {
+        if (!request.getStatus() && user.getEmail().equals(authentication.getName())) {
             throw new AppException(ErrorCode.CANNOT_LOCK_YOURSELF);
         }
 
@@ -176,8 +173,9 @@ public class UserService {
         return userMapping.toInstructorFieldResponse(instructor);
     }
 
-    public User findByUserName(String userName) {
-        User user = userRepository.findByUserName(userName)
+    // email là định danh duy nhất của user và là subject của JWT (authentication.getName())
+    public User findByEmail(String email) {
+        User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
         return user;
     }

@@ -13,6 +13,9 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CardSet {
+    public static final String KIND_VOCAB = "VOCAB";
+    public static final String KIND_QUESTION = "QUESTION";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -30,14 +33,26 @@ public class CardSet {
 
     private String description;
 
+    // Loại thẻ trong bộ: VOCAB (thẻ từ vựng để lật) | QUESTION (câu hỏi bài thi để làm lại)
+    // Dữ liệu cũ chưa có giá trị -> coi là VOCAB
+    @Column(name = "kind", length = 20)
+    private String kind;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
     private User user;
+
+    public boolean isQuestionKind() {
+        return KIND_QUESTION.equals(this.kind);
+    }
 
     @PrePersist
     public void prePersist() {
         if (this.publicId == null) {
             this.publicId = UUID.randomUUID();
+        }
+        if (this.kind == null) {
+            this.kind = KIND_VOCAB;
         }
     }
 }

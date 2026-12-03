@@ -1,11 +1,8 @@
 package com.example.exam_system.features.account.dto.request;
 
-import com.example.exam_system.configuration.exception.validator.PasswordValidation;
-import jakarta.validation.constraints.Email;
+import com.example.exam_system.config.exception.validator.PasswordValidation;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.*;
-
-import java.util.Set;
 
 
 @Getter

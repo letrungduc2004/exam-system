@@ -17,6 +17,7 @@ public interface CardSetMapping {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "publicId", ignore = true)
     @Mapping(target = "type", ignore = true)
+    @Mapping(target = "kind", ignore = true)
     @Mapping(target = "user", ignore = true)
     void updateCardSet(@MappingTarget CardSet cardSet, UpdateCardSetRequest request);
 }

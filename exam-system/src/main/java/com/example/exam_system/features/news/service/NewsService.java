@@ -1,10 +1,9 @@
 package com.example.exam_system.features.news.service;
 
 import com.example.exam_system.common.utils.cloudinary.CloudinaryFunction;
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.account.dto.response.InstructorFieldResponse;
-import com.example.exam_system.features.account.dto.response.InstructorResponse;
 import com.example.exam_system.features.account.entity.Instructor;
 import com.example.exam_system.features.account.entity.User;
 import com.example.exam_system.features.account.service.UserService;
@@ -27,11 +26,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor

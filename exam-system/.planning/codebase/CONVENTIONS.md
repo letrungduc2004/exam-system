@@ -71,7 +71,7 @@ throw new AppException(ErrorCode.NEWS_NOT_FOUND);
 
 ### 3. ErrorCode Enum Registry
 
-- Centralized in `com.example.exam_system.configuration.exception.ErrorCode`:
+- Centralized in `com.example.exam_system.config.exception.ErrorCode`:
   - Contains error code integer, HTTP status code (`HttpStatus`), and user-friendly error message.
 
 *Document refreshed: 2026-09-18*

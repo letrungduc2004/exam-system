@@ -2,8 +2,8 @@ package com.example.exam_system.features.payment.service;
 
 import com.example.exam_system.common.enums.OrderStatus;
 import com.example.exam_system.common.enums.TimePeriod;
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.account.entity.User;
 import com.example.exam_system.features.account.service.UserService;
 import com.example.exam_system.features.exam.entity.Exam;
@@ -54,7 +54,7 @@ public class OrderService {
     @Transactional(readOnly = true)
     public Page<TransactionResponse> getTransaction(String title, Pageable pageable) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = userService.findByUserName(authentication.getName());
+        User user = userService.findByEmail(authentication.getName());
         if(title != null && title.isEmpty()){
             title = null;
         }
@@ -78,7 +78,7 @@ public class OrderService {
         Exam exam = examService.existingExam(request.getPublicExamId());
         String orderCode = generateOrderCode();
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = userService.findByUserName(authentication.getName());
+        User user = userService.findByEmail(authentication.getName());
 
         Order order = Order.builder()
                 .orderCode(orderCode)

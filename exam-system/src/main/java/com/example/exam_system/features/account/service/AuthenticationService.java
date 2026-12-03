@@ -2,9 +2,8 @@ package com.example.exam_system.features.account.service;
 
 import com.example.exam_system.common.enums.Role;
 import com.example.exam_system.common.utils.mail.MailFuncation;
-import com.example.exam_system.common.utils.mail.impl.MailService;
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.account.dto.request.*;
 import com.example.exam_system.features.account.dto.response.*;
 import com.example.exam_system.features.account.entity.*;
@@ -14,16 +13,22 @@ import com.example.exam_system.features.account.repository.InvalidateTokenReposi
 import com.example.exam_system.features.account.repository.OTPVerifierRepository;
 import com.example.exam_system.features.account.repository.RoleRepository;
 import com.example.exam_system.features.account.repository.UserRepository;
+import com.example.exam_system.features.account.repository.httpclient.OutBoundIdentityClient;
+import com.example.exam_system.features.account.repository.httpclient.OutBoundUserClient;
+import com.example.exam_system.features.account.service.helper.TokenHelper;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jose.crypto.MACVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,9 +49,14 @@ public class AuthenticationService {
     @Value("${jwt.time-refresh}")
     private long timeRefresh;
 
-    @Value("${jwt.time-expiration}")
-    private long expirationTime;
-
+    @Value("${oauth2.client_id}")
+    private String CLIENT_ID;
+    @Value("${oauth2.client_secret}")
+    private String CLIENT_SECRET;
+    @Value("${oauth2.allowed-redirect-urls}")
+    private String REDIRECT_URLS;
+    @Value("${oauth2.grant_type}")
+    private String GRANT_TYPE;
 
     private final MailFuncation mailFuncation;
     private final InvalidateTokenRepository invalidateTokenRepository;
@@ -56,13 +66,14 @@ public class AuthenticationService {
     private final OTPVerifierRepository otpVerifierRepository;
     private final AuthenticationMapping authenticationMapping;
     private final MailMapping mailMapping;
-
+    private final OutBoundIdentityClient outBoundIdentityClient;
+    private final OutBoundUserClient outBoundUserClient;
+    private final TokenHelper helper;
 
     @Transactional(rollbackFor = Exception.class)
     public LoginResponse login(LoginRequest request) {
-        // Kiểm tra user name và password
-
-        User user = userRepository.findByUserName(request.getUserName()).orElseThrow(()
+        // Kiểm tra email và password
+        User user = userRepository.findByEmail(request.getEmail()).orElseThrow(()
                 -> new AppException(ErrorCode.USERNAME_PASSWORD_NOT_FOUND));
 
         boolean password = passwordEncoder.matches(request.getPassword(), user.getPassword());
@@ -75,12 +86,69 @@ public class AuthenticationService {
 
         // Login thành công tạo token
         return LoginResponse.builder()
-                .token(createToken(user))
+                .token(helper.createToken(user))
                 .role(getRole(user))
                 .authenticated(true)
                 .build();
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public LoginResponse outBoundAuthenticated(OAuth2LoginRequest request) {
+        OutBoundUserResponse userInfo = outBoundUserResponse(request.getCode(), request.getCodeVerifier());
+
+        // Kiểm tra email verify
+        if (!Boolean.TRUE.equals(userInfo.getVerifiedEmail())
+                || userInfo.getId() == null || userInfo.getEmail() == null) {
+            throw new AppException(ErrorCode.GOOGLE_EMAIL_NOT_VERIFIED);
+        }
+
+        // Tìm user theo email đã verify
+        User user = userRepository.findByEmail(userInfo.getEmail())
+                .orElseGet(() -> createGoogleUser(userInfo));
+
+        // Tài khoản bị khóa khóa
+        checkAccountActive(user);
+
+        return LoginResponse.builder()
+                .token(helper.createToken(user))
+                .role(getRole(user))
+                .authenticated(true)
+                .build();
+    }
+
+    // Tạo tài khoản mới cho user đăng nhập Google lần đầu
+    private User createGoogleUser(OutBoundUserResponse userInfo) {
+        List<com.example.exam_system.features.account.entity.Role> role = roleRepository.findAllById(List.of(Role.STUDENT.name()));
+        User newUser = User.builder()
+                .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                .fullName(userInfo.getName())
+                .email(userInfo.getEmail())
+                .roles(new HashSet<>(role))
+                .createdAt(new Date())
+                .status(true)
+                .build();
+        return userRepository.save(newUser);
+    }
+
+    public OutBoundUserResponse outBoundUserResponse(String code, String codeVerifier) {
+        ExchangeTokenRequest re = ExchangeTokenRequest.builder()
+                .code(code)
+                .clientId(CLIENT_ID)
+                .clientSecret(CLIENT_SECRET)
+                .redirectUri(REDIRECT_URLS.trim())
+                .grantType(GRANT_TYPE.trim())
+                .codeVerifier(codeVerifier)
+                .build();
+        try {
+            // đổi code lấy access_token
+            ExchangeTokenResponse response = outBoundIdentityClient.exchangeToken(re);
+            // dùng access_token lấy thông tin user
+            return outBoundUserClient.getUserInfo("json", response.getAccessToken());
+        } catch (FeignException e) {
+            log.warn("Google OAuth2 từ chối yêu cầu đăng nhập, HTTP status: {}", e.status());
+            throw new AppException(ErrorCode.GOOGLE_LOGIN_FAILED);
+        }
+    }
     // Tài khoản bị khóa (status = false) không được đăng nhập / refresh token / khôi phục mật khẩu
     private void checkAccountActive(User user) {
         if (!user.isStatus()) {
@@ -97,45 +165,9 @@ public class AuthenticationService {
         return ro;
     }
 
-    // Tạo Token: header: chứa thuật toán kí(HS256)
-    //            payload: chứa thông tin (người dùng, thời gian tạo - hạn token)
-    //            signature: chữ kí số tạo từ header + payload + secret key
-    private String createToken(User user) {
-        JWSHeader header = new JWSHeader(JWSAlgorithm.HS256);
-        JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-                .subject(user.getUserName())
-                .issuer("https://www.exam-system.com")
-                .issueTime(new Date(System.currentTimeMillis()))
-                .expirationTime(new Date(System.currentTimeMillis() + expirationTime))
-                .jwtID(UUID.randomUUID().toString())
-                .claim("authorities", getRoleAndPermission(user))
-                .build();
-        Payload payload = new Payload(claimsSet.toJSONObject());
-        JWSObject jwsObject = new JWSObject(header, payload);
-        try {
-            jwsObject.sign(new MACSigner(SIGN_KEY));
-            return jwsObject.serialize();
-        } catch (JOSEException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public String getRoleAndPermission(User user) {
-        StringJoiner joiner = new StringJoiner(" ");
-        Set<com.example.exam_system.features.account.entity.Role> roles = user.getRoles();
-        for (com.example.exam_system.features.account.entity.Role r : roles) {
-            joiner.add("ROLE_" + r.getName());
-            Set<Permission> permissions = r.getPermissions();
-            for (Permission p : permissions) {
-                joiner.add(p.getName());
-            }
-        }
-        return joiner.toString();
-    }
-
     @Transactional(rollbackFor = Exception.class)
     public RegisterResponse register(RegisterRequest request) {
-        boolean existingUser = userRepository.existsByUserName(request.getUserName());
+        boolean existingUser = userRepository.existsByEmail(request.getEmail());
         if (existingUser) {
             throw new AppException(ErrorCode.USER_ALREADY_EXISTS);
         }
@@ -221,13 +253,13 @@ public class AuthenticationService {
         // Kiểm tra token cấp từ Server (đã kiểm tra ở verifyToken)
         // Kiểm tra blacklist (đã kiểm tra ở verifyToken)
         // Kiểm tra hạn refresh
-        SignedJWT signedJWT = verifyToken(request.getToken());
+        SignedJWT signedJWT = helper.verifyToken(request.getToken());
         try {
             Instant expirationTime = signedJWT.getJWTClaimsSet().getExpirationTime().toInstant();
             Instant maxTimeRefresh = expirationTime.plusMillis(timeRefresh);
 
-            String userName = signedJWT.getJWTClaimsSet().getSubject();
-            User user = userRepository.findByUserName(userName).orElseThrow(()
+            String email = signedJWT.getJWTClaimsSet().getSubject();
+            User user = userRepository.findByEmail(email).orElseThrow(()
                     -> new AppException(ErrorCode.USER_NOT_FOUND));
 
             // Tài khoản bị khóa không được cấp token mới
@@ -247,7 +279,7 @@ public class AuthenticationService {
             invalidateTokenRepository.save(token);
 
             return IntrospectResponse.builder()
-                    .token(createToken(user))
+                    .token(helper.createToken(user))
                     .build();
         } catch (ParseException e) {
             throw new RuntimeException(e);
@@ -258,7 +290,7 @@ public class AuthenticationService {
     public void logoutToken(IntrospectRequest request) {
         // Kiểm tra token cấp từ Server (đã kiểm tra ở verifyToken)
         // Kiểm tra blacklist (đã kiểm tra ở verifyToken)
-        SignedJWT signedJWT = verifyToken(request.getToken());
+        SignedJWT signedJWT = helper.verifyToken(request.getToken());
         try {
             Instant expirationTime = signedJWT.getJWTClaimsSet().getExpirationTime().toInstant();
             String jwtID = signedJWT.getJWTClaimsSet().getJWTID();
@@ -272,29 +304,6 @@ public class AuthenticationService {
         }
     }
 
-    private SignedJWT verifyToken(String token) {
-        try {
-            JWSVerifier jwsVerifier = new MACVerifier(SIGN_KEY.getBytes());
-            SignedJWT signedJWT = SignedJWT.parse(token);
-
-            String jwtID = signedJWT.getJWTClaimsSet().getJWTID();
-            Instant expirationTime = signedJWT.getJWTClaimsSet().getExpirationTime().toInstant();
-
-            if (jwtID == null || expirationTime == null) {
-                throw new AppException(ErrorCode.TOKEN_INVALID);
-            }
-            // Kiểm tra chữ kí
-            boolean verifier = signedJWT.verify(jwsVerifier);
-            // Kiểm tra blacklist
-            if (!verifier || invalidateTokenRepository.existsById(jwtID)) {
-                throw new AppException(ErrorCode.UNAUTHORIZED);
-            }
-            return signedJWT;
-        } catch (ParseException | JOSEException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     public String generateOTP() {
         Random random = new Random();
         StringBuilder sb = new StringBuilder();
@@ -303,5 +312,28 @@ public class AuthenticationService {
             sb.append(digit);
         }
         return sb.toString();
+    }
+
+    public User userInfo() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || authentication instanceof AnonymousAuthenticationToken
+                || !authentication.isAuthenticated()) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+        String email = authentication.getName();
+        try {
+            // Kiểm tra account có được phép đăng nhập không
+            return userRepository.findByIdAndStatus(email)
+                    .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+        } catch (NumberFormatException e) {
+            log.error("Invalid user ID in authentication token: {}", email);
+            throw new AppException(ErrorCode.TOKEN_INVALID);
+        }
+    }
+
+    public User adminInfo(){
+        return userRepository.getAdminAccount()
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
     }
 }

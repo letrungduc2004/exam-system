@@ -1,7 +1,7 @@
 package com.example.exam_system.features.exam.service;
 
-import com.example.exam_system.configuration.exception.AppException;
-import com.example.exam_system.configuration.exception.ErrorCode;
+import com.example.exam_system.config.exception.AppException;
+import com.example.exam_system.config.exception.ErrorCode;
 import com.example.exam_system.features.account.entity.User;
 import com.example.exam_system.features.account.service.UserService;
 import com.example.exam_system.features.exam.dto.request.QuestionCommentRequest;
@@ -10,7 +10,6 @@ import com.example.exam_system.features.exam.entity.Question;
 import com.example.exam_system.features.exam.entity.QuestionComment;
 import com.example.exam_system.features.exam.repository.QuestionCommentRepository;
 import com.example.exam_system.features.exam.repository.QuestionRepository;
-import com.nimbusds.jose.proc.SecurityContext;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -43,7 +42,7 @@ public class QuestionCommentService {
 
     public void saveQuestionComment(QuestionCommentRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        User user = userService.findByUserName(authentication.getName());
+        User user = userService.findByEmail(authentication.getName());
         Question question = questionRepository.findById(request.getQuestionId())
                 .orElseThrow(() -> new AppException(ErrorCode.QUESTION_NOT_FOUND));
 
