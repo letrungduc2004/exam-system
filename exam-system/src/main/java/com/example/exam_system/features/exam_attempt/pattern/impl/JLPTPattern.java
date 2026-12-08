@@ -60,8 +60,7 @@ public class JLPTPattern implements ExamStrategy {
     @Override
     public ExamAttempt startExam(User user, Exam exam) {
         // Tư tưởng: Khởi tạo bài thi -> Hiển thị Câu hỏi Part đầu tiên bài thi đó
-        // Nộp bài(Kiểm tra Part cuối cùng chưa ? chấm điểm : hiển thị câu hỏi Part tiếp
-        // theo)
+        // Nộp bài(Kiểm tra Part cuối cùng chưa ? chấm điểm : hiển thị câu hỏi Part tiếp theo
         List<ExamPart> getAllPart = partService.getAllPartExam(exam.getId());
         ExamAttempt attempt = ExamAttempt.builder()
                 .startTime(LocalDateTime.now())

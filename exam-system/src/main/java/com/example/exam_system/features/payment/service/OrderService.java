@@ -74,6 +74,7 @@ public class OrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('PAYMENT_CREATE')")
     public OrderResponse createOrder(OrderRequest request) {
         Exam exam = examService.existingExam(request.getPublicExamId());
         String orderCode = generateOrderCode();
@@ -161,7 +162,7 @@ public class OrderService {
 
     // ADMIN: khóa / mở hiệu lực bài thi đã mua theo mã giao dịch
     @Transactional(rollbackFor = Exception.class)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('PAYMENT_UPDATE')")
     public AdminTransactionResponse updateActive(String orderCode, OrderActiveRequest request) {
         Order order = orderRepository.findByOrderCode(orderCode)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));

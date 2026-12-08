@@ -50,6 +50,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -85,6 +86,7 @@ public class FlashCardService {
     private final ExplanationRepository explanationRepository;
 
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('FLASHCARD_CREATE')")
     public void createCard(CreateCardSetRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null
@@ -195,6 +197,7 @@ public class FlashCardService {
     // Cập nhật CardSet (name, level, description) và các CardItem đã có bên trong
     // Chỉ cập nhật, không tạo mới hay xóa thẻ. Chỉ chủ bộ thẻ mới được cập nhật
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('FLASHCARD_UPDATE')")
     public CardSetDetailResponse updateCardSet(UpdateCardSetRequest request) {
         User user = getCurrentUser();
         CardSet cardSet = getOwnedCardSet(user, request.getPublicCardSetId());
@@ -228,6 +231,7 @@ public class FlashCardService {
 
     // Thêm 1 CardItem vào bộ thẻ, chỉ chủ bộ thẻ mới được thêm
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('FLASHCARD_CREATE')")
     public CardItemDetailResponse createCardItem(UUID publicCardSetId, CreateCardItemRequest request) {
         User user = getCurrentUser();
         CardSet cardSet = getOwnedCardSet(user, publicCardSetId);
@@ -244,6 +248,7 @@ public class FlashCardService {
 
     // Cập nhật 1 CardItem theo cardItemPublicId, chỉ chủ bộ thẻ mới được sửa
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('FLASHCARD_UPDATE')")
     public CardItemDetailResponse updateCardItem(CardItemRequest request) {
         User user = getCurrentUser();
         CardItem item = getOwnedCardItem(user, request.getCardItemPublicId());
@@ -255,6 +260,7 @@ public class FlashCardService {
 
     // Xóa 1 CardItem theo cardItemPublicId, chỉ chủ bộ thẻ mới được xóa
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('FLASHCARD_DELETE')")
     public void deleteCardItem(UUID cardItemPublicId) {
         User user = getCurrentUser();
         CardItem item = getOwnedCardItem(user, cardItemPublicId);
@@ -262,6 +268,7 @@ public class FlashCardService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('FLASHCARD_DELETE')")
     public void deleteCardSet(UUID publicCardSetId) {
         User user = getCurrentUser();
         CardSet cardSet = getOwnedCardSet(user, publicCardSetId);
@@ -294,6 +301,7 @@ public class FlashCardService {
 
     // Tạo bộ thẻ câu hỏi rỗng của người dùng
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('FLASHCARD_QUESTION_CREATE')")
     public MyCardSetResponse createQuestionCardSet(CreateQuestionCardSetRequest request) {
         User user = getCurrentUser();
         CardSet cardSet = new CardSet();
@@ -317,6 +325,7 @@ public class FlashCardService {
 
     // Lưu 1 câu hỏi của lượt thi (đã nộp, của chính người dùng) vào bộ thẻ câu hỏi
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('FLASHCARD_QUESTION_CREATE')")
     public CardQuestionResponse addQuestionToCardSet(UUID publicCardSetId, AddCardQuestionRequest request) {
         User user = getCurrentUser();
         CardSet cardSet = getOwnedQuestionCardSet(user, publicCardSetId);
@@ -348,6 +357,7 @@ public class FlashCardService {
 
     // Lưu toàn bộ câu sai / bỏ trống của lượt thi vào bộ thẻ câu hỏi, câu đã có thì bỏ qua
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('FLASHCARD_QUESTION_CREATE')")
     public AddWrongCardQuestionResponse addWrongQuestionsToCardSet(UUID publicCardSetId, AddWrongCardQuestionRequest request) {
         User user = getCurrentUser();
         CardSet cardSet = getOwnedQuestionCardSet(user, publicCardSetId);
@@ -390,6 +400,7 @@ public class FlashCardService {
 
     // Gỡ 1 câu hỏi khỏi bộ thẻ câu hỏi
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('FLASHCARD_QUESTION_DELETE')")
     public void removeQuestionFromCardSet(UUID publicCardSetId, Long questionId) {
         User user = getCurrentUser();
         CardSet cardSet = getOwnedQuestionCardSet(user, publicCardSetId);
@@ -471,6 +482,7 @@ public class FlashCardService {
     // Chấm 1 thẻ câu hỏi và cập nhật thống kê ôn tập
     // Đúng 2 lần liên tiếp -> mastered; sai -> bỏ mastered
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('FLASHCARD_QUESTION_ANSWER')")
     public AnswerCardQuestionResponse answerCardQuestion(UUID publicCardQuestionId, AnswerCardQuestionRequest request) {
         User user = getCurrentUser();
         if (publicCardQuestionId == null) {

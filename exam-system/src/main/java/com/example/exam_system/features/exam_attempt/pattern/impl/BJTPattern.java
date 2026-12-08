@@ -78,7 +78,6 @@ public class BJTPattern implements ExamStrategy {
         // Tư tưởng: Cứ sau mỗi 30s thì FE sẽ gửi câu hỏi xuống để lưu
         // B1: Lấy danh sách tất cả câu hỏi mà Student chọn
         // B2: Nếu câu hỏi đã lưu trong StudentResponse ? Update : Create
-
         List<Long> questionId = studentAnswer.stream().map(value -> value.getQuestionId())
                 .collect(Collectors.toList());
 
@@ -152,7 +151,6 @@ public class BJTPattern implements ExamStrategy {
             }
         }
         // Trọng số FE làm tròn 2 chữ số => làm tròn điểm về số nguyên, chặn tối đa 800
-        // (tránh điểm lẻ rơi vào khe giữa các khoảng BJTRules)
         score = Math.min(Math.round(score), 800);
 
         // Xử lý quy đổi level: toàn bộ list<BJTRules>

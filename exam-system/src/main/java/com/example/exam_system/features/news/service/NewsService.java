@@ -76,6 +76,7 @@ public class NewsService {
 
 
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('NEWS_CREATE')")
     public void createNews(MultipartFile img, CreateNewsRequest request) {
         if (img == null || img.isEmpty()) {
             throw new AppException(ErrorCode.NEWS_IMAGE_EMPTY);
@@ -100,6 +101,7 @@ public class NewsService {
 
 
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('NEWS_UPDATE')")
     public void updateNews(MultipartFile img, UpdateNewsRequest request) {
         News news = newsRepository.findByPublicId(request.getPublicNewsId())
                 .orElseThrow(() -> new AppException(ErrorCode.NEWS_NOT_FOUND));
@@ -124,6 +126,7 @@ public class NewsService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('NEWS_DELETE')")
     public void deleteNews(UUID publicNewsId) {
         News news = newsRepository.findByPublicId(publicNewsId)
                 .orElseThrow(() -> new AppException(ErrorCode.NEWS_NOT_FOUND));

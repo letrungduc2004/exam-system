@@ -33,8 +33,7 @@ public class CardSet {
 
     private String description;
 
-    // Loại thẻ trong bộ: VOCAB (thẻ từ vựng để lật) | QUESTION (câu hỏi bài thi để làm lại)
-    // Dữ liệu cũ chưa có giá trị -> coi là VOCAB
+    // Loại thẻ trong bộ: VOCAB (thẻ từ vựng để lật)
     @Column(name = "kind", length = 20)
     private String kind;
 

@@ -72,7 +72,7 @@ public class CourseService {
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('COURSE_CREATE')")
     public void createCourse(MultipartFile courseImg, CreateCourseRequest request) {
         if (courseImg.isEmpty()) {
             throw new AppException(ErrorCode.COURSES_IMAGE_EMPTY);
@@ -133,7 +133,7 @@ public class CourseService {
 
     // ADMIN: cập nhật thông tin khóa học, không động đến batches và syllabus
     @Transactional(rollbackFor = Exception.class)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('COURSE_UPDATE')")
     public CourseDetailResponse updateCourse(UUID publicCourseId, MultipartFile img, UpdateCourseRequest request) {
         Course course = existingCourse(publicCourseId);
         if (courseRepository.existsByTitleAndPublicIdNot(request.getTitle(), publicCourseId)) {
@@ -153,7 +153,7 @@ public class CourseService {
 
     // ADMIN: xóa mềm khóa học, chỉ chuyển active về false và giữ nguyên dữ liệu liên quan
     @Transactional(rollbackFor = Exception.class)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('COURSE_DELETE')")
     public void deleteCourse(UUID publicCourseId) {
         Course course = existingCourse(publicCourseId);
         course.setActive(false);
@@ -170,7 +170,7 @@ public class CourseService {
 
     // ADMIN: thêm lớp khai giảng cho khóa học
     @Transactional(rollbackFor = Exception.class)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('COURSE_CREATE')")
     public CourseBatchesResponse createBatches(CreateCourseBatchesRequest request) {
         checkBatchesSize(request.getMaxSize(), request.getCurrentSize());
         Course course = existingCourse(request.getPublicCourseId());
@@ -182,7 +182,7 @@ public class CourseService {
 
     // ADMIN: cập nhật lớp khai giảng
     @Transactional(rollbackFor = Exception.class)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('COURSE_UPDATE')")
     public CourseBatchesResponse updateBatches(UUID publicBatchesId, UpdateCourseBatchesRequest request) {
         checkBatchesSize(request.getMaxSize(), request.getCurrentSize());
         CourseBatches batches = existingBatches(publicBatchesId);
@@ -193,7 +193,7 @@ public class CourseService {
 
     // ADMIN: xóa lớp khai giảng
     @Transactional(rollbackFor = Exception.class)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('COURSE_DELETE')")
     public void deleteBatches(UUID publicBatchesId) {
         CourseBatches batches = existingBatches(publicBatchesId);
         batchesRepository.delete(batches);
@@ -201,7 +201,7 @@ public class CourseService {
 
     // ADMIN: thêm chặng lộ trình cho khóa học
     @Transactional(rollbackFor = Exception.class)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('COURSE_CREATE')")
     public SyllabusResponse createSyllabus(CreateCourseSyllabusRequest request) {
         Course course = existingCourse(request.getPublicCourseId());
         CourseSyllabus syllabus = syllabusMapping.toCourseSyllabus(request);
@@ -212,7 +212,7 @@ public class CourseService {
 
     // ADMIN: cập nhật chặng lộ trình
     @Transactional(rollbackFor = Exception.class)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('COURSE_UPDATE')")
     public SyllabusResponse updateSyllabus(UUID publicSyllabusId, UpdateCourseSyllabusRequest request) {
         CourseSyllabus syllabus = existingSyllabus(publicSyllabusId);
         syllabusMapping.updateCourseSyllabus(syllabus, request);
@@ -222,7 +222,7 @@ public class CourseService {
 
     // ADMIN: xóa chặng lộ trình
     @Transactional(rollbackFor = Exception.class)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('COURSE_DELETE')")
     public void deleteSyllabus(UUID publicSyllabusId) {
         CourseSyllabus syllabus = existingSyllabus(publicSyllabusId);
         syllabusRepository.delete(syllabus);

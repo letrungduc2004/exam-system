@@ -30,12 +30,12 @@ public class CardQuestion {
     private CardSet cardSet;
 
     // Trỏ thẳng tới câu hỏi gốc: admin sửa câu hỏi thì thẻ cập nhật theo.
-    // Câu hỏi của bài thi đã có lượt làm thì không xóa được, nên khóa ngoại này an toàn.
+    // Câu hỏi của bài thi đã có lượt làm thì không xóa được
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "question_id", nullable = false)
     private Question question;
 
-    // Lượt thi gốc và đáp án đã chọn lúc đó, lưu giá trị thường (không khóa ngoại)
+    // Lượt thi gốc và đáp án đã chọn lúc đó
     // để xóa lượt thi / sửa đáp án không ảnh hưởng tới thẻ
     @Column(name = "source_attempt_id")
     @JdbcTypeCode(SqlTypes.UUID)
@@ -44,7 +44,7 @@ public class CardQuestion {
     @Column(name = "wrong_option_id")
     private Long wrongOptionId;
 
-    // Thống kê ôn tập (dùng ở giai đoạn làm lại câu hỏi)
+    // Thống kê ôn tập
     @Column(name = "correct_count", nullable = false)
     private Integer correctCount = 0;
 

@@ -34,6 +34,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -126,6 +127,7 @@ public class AttemptHistoryService {
 
     // Ai Chat Model
     @Transactional
+    @PreAuthorize("hasAuthority('EXAM_HISTORY_AI_CHAT')")
     public String AIChatClient(AIChatRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         User user = userService.findByEmail(authentication.getName());
@@ -172,11 +174,13 @@ public class AttemptHistoryService {
         return questionComments;
     }
 
+    @PreAuthorize("hasAuthority('EXAM_HISTORY_COMMENT')")
     public void saveQuestionComment(QuestionCommentRequest request) {
         questionCommentService.saveQuestionComment(request);
     }
 
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('EXAM_HISTORY_REPORT')")
     public void createReportQuestion(QuestionCommentRequest request) {
         questionReportService.createReportQuestion(request);
     }

@@ -44,6 +44,7 @@ public class ExamAttemptService {
     private final AttemptExamMapping attemptMapping;
 
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('EXAM_ATTEMPT_START')")
     public AttemptStartResponse startExam(AttemptStartRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         // Kiểm tra danh tính User và Bài thi
@@ -72,6 +73,7 @@ public class ExamAttemptService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('EXAM_ATTEMPT_SAVE')")
     public void autoSaveQuestion(UUID publicAttemptId, List<AnswerRequest> studentAnswer) {
         // Kiểm tra danh tính phiên thi, bài thi
         ExamAttempt attempt = examAttemptRepository.findByPublicId(publicAttemptId)
@@ -86,6 +88,7 @@ public class ExamAttemptService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('EXAM_ATTEMPT_SUBMIT')")
     public AttemptSubmitResponse submitExam(UUID publicAttemptId, List<AnswerRequest> studentAnswer) {
         // Kiểm tra danh tính phiên thi, bài thi
         ExamAttempt attempt = examAttemptRepository.findByPublicId(publicAttemptId)
@@ -104,6 +107,7 @@ public class ExamAttemptService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('EXAM_ATTEMPT_DELETE')")
     public void deleteAttempt(UUID publicAttemptId) {
         ExamAttempt attempt = examAttemptRepository.findByPublicId(publicAttemptId)
                 .orElseThrow(() -> new AppException(ErrorCode.EXAM_ATTEMPT_NOT_FOUND));

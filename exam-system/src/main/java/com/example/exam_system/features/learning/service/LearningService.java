@@ -21,6 +21,7 @@ import com.example.exam_system.features.learning.repository.GrammarRepository;
 import com.example.exam_system.features.learning.repository.KanjiRepository;
 import com.example.exam_system.features.learning.repository.VocabularyRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -71,6 +72,7 @@ public class LearningService {
 
     // ================= GRAMMAR =================
     @Transactional
+    @PreAuthorize("hasAuthority('LEARNING_CREATE')")
     public GrammarResponse createGrammar(GrammarRequest request) {
         Grammar grammar = grammarMapper.toGrammar(request);
         grammar = grammarRepository.save(grammar);
@@ -78,6 +80,7 @@ public class LearningService {
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('LEARNING_UPDATE')")
     public GrammarResponse updateGrammar(UUID publicGrammarId, GrammarRequest request) {
         Grammar grammar = grammarRepository.findByPublicId(publicGrammarId)
                 .orElseThrow(() -> new AppException(ErrorCode.GRAMMAR_NOT_FOUND));
@@ -87,6 +90,7 @@ public class LearningService {
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('LEARNING_DELETE')")
     public void deleteGrammar(UUID publicGrammarId) {
         Grammar grammar = grammarRepository.findByPublicId(publicGrammarId)
                 .orElseThrow(() -> new AppException(ErrorCode.GRAMMAR_NOT_FOUND));
@@ -95,6 +99,7 @@ public class LearningService {
 
     // ================= KANJI =================
     @Transactional
+    @PreAuthorize("hasAuthority('LEARNING_CREATE')")
     public KanjiResponse createKanji(KanjiRequest request) {
         Kanji kanji = kanjiMapper.toKanji(request);
         addCompoundWords(kanji, request.getWords());
@@ -103,6 +108,7 @@ public class LearningService {
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('LEARNING_UPDATE')")
     public KanjiResponse updateKanji(UUID publicKanjiId, KanjiRequest request) {
         Kanji kanji = kanjiRepository.findByPublicId(publicKanjiId)
                 .orElseThrow(() -> new AppException(ErrorCode.KANJI_NOT_FOUND));
@@ -117,6 +123,7 @@ public class LearningService {
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('LEARNING_DELETE')")
     public void deleteKanji(UUID publicKanjiId) {
         Kanji kanji = kanjiRepository.findByPublicId(publicKanjiId)
                 .orElseThrow(() -> new AppException(ErrorCode.KANJI_NOT_FOUND));
@@ -138,6 +145,7 @@ public class LearningService {
 
     // ================= VOCABULARY =================
     @Transactional
+    @PreAuthorize("hasAuthority('LEARNING_CREATE')")
     public VocabularyResponse createVocabulary(VocabularyRequest request) {
         Vocabulary vocabulary = vocabularyMapper.toVocabulary(request);
         vocabulary = vocabularyRepository.save(vocabulary);
@@ -145,6 +153,7 @@ public class LearningService {
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('LEARNING_UPDATE')")
     public VocabularyResponse updateVocabulary(UUID publicVocabularyId, VocabularyRequest request) {
         Vocabulary vocabulary = vocabularyRepository.findByPublicId(publicVocabularyId)
                 .orElseThrow(() -> new AppException(ErrorCode.VOCABULARY_NOT_FOUND));
@@ -154,6 +163,7 @@ public class LearningService {
     }
 
     @Transactional
+    @PreAuthorize("hasAuthority('LEARNING_DELETE')")
     public void deleteVocabulary(UUID publicVocabularyId) {
         Vocabulary vocabulary = vocabularyRepository.findByPublicId(publicVocabularyId)
                 .orElseThrow(() -> new AppException(ErrorCode.VOCABULARY_NOT_FOUND));

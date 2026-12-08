@@ -19,6 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -364,6 +365,7 @@ public class ExamService {
     // ADMIN: Cập nhật bài thi, phần thi, câu hỏi, đáp án, lời giải thích
     // Chỉ cập nhật các phần tử được gửi lên, phần tử không gửi giữ nguyên
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('EXAM_UPDATE')")
     public AdminExamDetailResponse updateExamForAdmin(UUID publicExamId, UpdateExamRequest request) {
         Exam exam = existingExam(publicExamId);
 
@@ -506,6 +508,7 @@ public class ExamService {
     // ADMIN: Tạo bài thi kèm phần thi, câu hỏi, đáp án, lời giải thích
     // maxScore: BJT 800, JLPT 180 | totalQuestion: số câu hỏi | duration: tổng thời gian các phần thi
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('EXAM_CREATE')")
     public AdminExamDetailResponse createExamForAdmin(CreateExamRequest request) {
         // 1. Kiểm tra loại bài thi, cấp độ (BJT luôn level = null)
         String examType = request.getExamType().trim().toUpperCase();
@@ -636,6 +639,7 @@ public class ExamService {
 
     // ADMIN: Thêm phần thi rỗng vào cuối bài thi
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('EXAM_CREATE')")
     public AdminExamDetailResponse createPartForAdmin(UUID publicExamId, CreatePartRequest request) {
         Exam exam = existingExam(publicExamId);
         List<ExamPart> partList = examPartRepository.findByExamIdOrderByOrderIndexAsc(exam.getId());
@@ -666,6 +670,7 @@ public class ExamService {
     // ADMIN: Xóa phần thi cùng câu hỏi, đáp án, lời giải thích bên trong
     // Không cho xóa khi bài thi đã có người làm hoặc đây là phần thi cuối cùng
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('EXAM_DELETE')")
     public AdminExamDetailResponse deletePartForAdmin(UUID publicExamId, Long partId) {
         Exam exam = existingExam(publicExamId);
         if (examRepository.existsAttemptByExamId(exam.getId())) {
@@ -706,6 +711,7 @@ public class ExamService {
 
     // ADMIN: Xóa 1 câu hỏi đã lưu cùng đáp án, lời giải thích
     @Transactional(rollbackFor = Exception.class)
+    @PreAuthorize("hasAuthority('EXAM_DELETE')")
     public AdminExamDetailResponse deleteQuestionForAdmin(UUID publicExamId, Long questionId) {
         Exam exam = existingExam(publicExamId);
         if (examRepository.existsAttemptByExamId(exam.getId())) {

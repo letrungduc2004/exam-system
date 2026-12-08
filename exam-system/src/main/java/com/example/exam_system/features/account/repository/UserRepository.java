@@ -1,6 +1,6 @@
 package com.example.exam_system.features.account.repository;
 
-import com.example.exam_system.config.security.ApplicationInitConfig;
+import com.example.exam_system.config.app_init.ApplicationInitConfig;
 import com.example.exam_system.features.account.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
